@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 打开正式版网页（截图与验收用）
+    url: https://banana-monkey-coop-site.pages.dev
+    about: 打开当前 main 分支发布的正式版网站，方便直接截图圈注需要修改的位置。

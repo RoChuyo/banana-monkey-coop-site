@@ -1,6 +1,16 @@
 # 更新日志（CHANGELOG）
 
-> 规范：每次新建版本分支（`v1`、`v2`、`v3`…）更新时，必须在顶部新增中文记录，写清**改了哪一页**、**改了什么**、**对应哪条意见**。GitHub Actions 会自动读取顶部最新版本发送到 WPS 群机器人。
+> 规范：每次新建版本分支（`v1`、`v2`、`v3`…）更新时，必须在顶部新增中文记录，写清**改了哪一页**、**改了什么**、**对应哪条意见**。
+
+## [v3] - 2026-12-26
+
+### 修改记录
+- **多 AI 协作模板与规范**（`.github/ISSUE_TEMPLATE/site-change.yml`、`.github/ISSUE_TEMPLATE/config.yml`、`.github/PULL_REQUEST_TEMPLATE.md`、`AGENTS.md`）
+  - **改了什么**：新增 GitHub 中文「页面修改标注」Issue 表单模板（支持下拉选页面、直接粘贴截图圈注、标明执行方式）与中文 PR 验收模板（内含 Cloudflare 预览清单、`@codex review` 提示与合并后可一键复制进 WPS 的决策摘要）；升级 `AGENTS.md`，明确 WPS 智能文档、ChatGPT/Codex、GitHub、Cloudflare Pages 与 Antigravity 的分工与单分支推进约定。
+  - **对应意见**：用户确定取消群消息自动推送，改用「WPS 记决策 + ChatGPT/Codex 与 Antigravity 围绕 GitHub 协作 + GitHub 标注与一键回退」工作流。
+- **自动化工作流清理与安全加固**（移除 `.github/workflows/notify-wps.yml`、`.github/scripts/notify-wps.mjs`；更新 `scripts/check-secrets.sh`、`CHANGELOG.md`）
+  - **改了什么**：删除不再使用的自动群推送工作流与脚本，仅保留全绿的「上传前敏感信息与会议记录检查」；在 `scripts/check-secrets.sh` 中补充常见推送密钥拦截规则。（注：历史分支 `v2` 为此前微信推送方案草案，按规范永久保留未合入 `main`。）
+  - **对应意见**：用户明确表示「推送不用了就」，避免未配置推送密钥导致 GitHub Actions 持续报错。
 
 ## [v1] - 2026-12-26
 

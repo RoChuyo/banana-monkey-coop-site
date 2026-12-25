@@ -1,0 +1,82 @@
+name: 页面修改标注
+description: 标注网站某处需要修改的内容（支持直接粘贴截图圈出位置，供 Antigravity 或 ChatGPT/Codex 读取并改版）
+title: "[修改] "
+labels: ["页面修改"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        用来记录**具体哪里需要改**。填写完成后，你可以把这条 Issue 链接直接发给 **Antigravity** 或 **ChatGPT / Codex** 按规则新建 `vN` 分支修改。
+
+  - type: dropdown
+    id: page
+    attributes:
+      label: 涉及页面
+      options:
+        - 首页（index.html）
+        - 品种馆 / 作品详情（hall.html / work.html）
+        - 香蕉设计奖 / 规则页（award.html）
+        - 投稿与回执（submit.html / register.html）
+        - 社员登记与社员中心（join.html / card.html / login.html）
+        - 往期展览与证书（past.html / winner.html / museum.html / verify.html）
+        - 全站外壳 / 动效 / 手机端适配
+        - 其他 / 多个页面
+    validations:
+      required: true
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 改动类型
+      options:
+        - UI 视觉 / 排版调整
+        - 交互 / 动效优化
+        - 文案 / 规则说明修改
+        - Bug 修复
+        - 新增功能 / 结构微调
+    validations:
+      required: true
+
+  - type: dropdown
+    id: executor
+    attributes:
+      label: 建议执行方式
+      options:
+        - Antigravity（复杂 UI、动效、多页联动、真机检查）
+        - ChatGPT Codex（轻量改动、文案微调、代码建议）
+        - 自己在 GitHub 网页端顺手改
+        - 先讨论，暂不改代码
+    validations:
+      required: false
+
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: 位置截图与圈注（可直接粘贴截图）
+      description: 打开正式版网页截图后，用红框/箭头标出要改的位置，直接在此框内按 Cmd+V / Ctrl+V 粘贴图片。
+      placeholder: 在这里粘贴截图，或写明页面大致区域（如「首页右侧入口按钮下方」）
+
+  - type: textarea
+    id: detail
+    attributes:
+      label: 现在的问题 → 希望改成什么样
+      description: 尽量写清「当前表现」和「期望效果」，便于 AI 一次改准。
+      placeholder: |
+        - 现在的问题：
+        - 希望改成：
+    validations:
+      required: true
+
+  - type: input
+    id: reference
+    attributes:
+      label: 关联背景（WPS 决策文档章节 / ChatGPT 讨论要点，选填）
+      placeholder: 例如：WPS《香蕉猴作社迭代决策表》第 3 条 / 仅写结论，勿粘贴完整内部会议记录
+
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: 发布前确认
+      options:
+        - label: 确认此处未粘贴 API Key、密码、私人邮箱或完整内部会议记录
+          required: true
