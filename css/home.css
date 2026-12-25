@@ -1,0 +1,793 @@
+/* ==========================================================================
+   BANANA MONKEY CO-OP · V17 Full-Viewport Strong-Pixel Homepage + V7 Fullscreen Game
+   ========================================================================== */
+
+/* ---------- 1. HOMEPAGE LCD STAGE (100% FILL INSIDE V17 45° MITERED BEZEL) ---------- */
+.home-lcd-host {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  user-select: none;
+  background: var(--lcd-bg);
+}
+
+.home-lcd-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* First-visit instant clarity notes nestled cleanly in open left/right sky above the arches */
+.home-sky-note {
+  position: absolute;
+  top: 4.8%;
+  width: 26.8%;
+  padding: clamp(4px, 0.55vw, 9px) clamp(7px, 0.8vw, 13px);
+  background: rgba(242, 240, 232, 0.90);
+  border: 2px solid var(--lcd-ink);
+  box-shadow: 3px 3px 0 rgba(22, 26, 19, 0.28);
+  z-index: 12;
+  pointer-events: none;
+  line-height: 1.28;
+}
+.home-sky-left { left: 2.2%; }
+.home-sky-right { right: 2.2%; text-align: right; }
+.home-sky-note strong {
+  display: block;
+  font-family: var(--font-px-cjk);
+  font-size: clamp(9.5px, 0.92vw, 15px);
+  color: var(--lcd-ink);
+  letter-spacing: 0.04em;
+}
+.home-sky-note span {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-body);
+  font-size: clamp(8.5px, 0.72vw, 12px);
+  font-weight: 700;
+  color: var(--lcd-ink-soft);
+}
+
+.home-scene-base {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+}
+
+/* Interactive Banner Hotspot: ▶ 香蕉不只一种 -> Launches 100% Fullscreen Pixel Game */
+.home-game-trigger {
+  position: absolute;
+  left: 31.4%;
+  top: 2.0%;
+  width: 37.4%;
+  height: 20.5%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  z-index: 12;
+  transition: transform 0.28s var(--ease-spring);
+}
+.home-game-trigger::after {
+  content: "";
+  position: absolute;
+  inset: 22% 1.2% 3% 1.2%;
+  border: 3px solid transparent;
+  transition: border-color 0.2s var(--ease-snap), background 0.2s var(--ease-snap), box-shadow 0.25s var(--ease-spring);
+}
+.home-game-trigger:hover::after {
+  background: rgba(255, 212, 31, 0.28);
+  border-color: var(--banana);
+  box-shadow: 0 0 0 2.5px var(--lcd-ink), 4px 4px 0 rgba(22, 26, 19, 0.45);
+}
+.home-game-trigger:active {
+  transform: scale(0.985) translateY(1.5px);
+}
+
+/* Interactive Ribbon Hotspot: 第一届「O design」作品征集中 */
+.home-award-ribbon {
+  position: absolute;
+  left: 33.7%;
+  top: 22.8%;
+  width: 32.8%;
+  height: 9.8%;
+  z-index: 12;
+  transition: background 0.2s var(--ease-snap), box-shadow 0.24s var(--ease-spring);
+}
+.home-award-ribbon:hover {
+  background: rgba(255, 212, 31, 0.24);
+  box-shadow: inset 0 0 0 2.5px var(--banana);
+}
+
+/* Exact Left & Right Archway Hover Illumination Layers (Pixel-Aligned to V17 assets/home3/) */
+.home-portal {
+  position: absolute;
+  top: 23.598%;
+  height: 73.473%;
+  z-index: 10;
+  display: block;
+  text-decoration: none;
+  transition: transform 0.30s var(--ease-spring);
+}
+.home-portal-left {
+  left: 0.733%;
+  width: 23.333%;
+}
+.home-portal-right {
+  left: 76.500%;
+  width: 22.833%;
+}
+
+.home-portal-lit {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s var(--ease-snap);
+}
+
+.home-portal.is-lit .home-portal-lit,
+.home-portal:hover .home-portal-lit,
+.home-portal:focus-visible .home-portal-lit {
+  opacity: 1;
+}
+.home-portal:hover {
+  transform: translateY(-2px);
+}
+.home-portal:active {
+  transform: translateY(1px) scale(0.99);
+}
+
+.home-portal-badge {
+  position: absolute;
+  left: 50%;
+  top: 6.5%;
+  transform: translateX(-50%) scale(0.88);
+  background: var(--lcd-ink);
+  color: var(--banana);
+  padding: 3px 9px;
+  font-family: var(--font-px-cjk);
+  font-size: clamp(9px, 0.88vw, 14px);
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  border: 2px solid var(--lcd-ink);
+  box-shadow: 2px 2px 0 rgba(22, 26, 19, 0.35);
+  transition: opacity 0.20s var(--ease-snap), transform 0.28s var(--ease-spring);
+}
+.home-portal-left:hover .home-portal-badge,
+.home-portal-left:focus-visible .home-portal-badge {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+/* Multi-discipline HD work fan tucked neatly inside Left Doorway Arch */
+.home-door-fan {
+  position: absolute;
+  left: 19%;
+  right: 19%;
+  bottom: 16%;
+  height: 36%;
+  pointer-events: none;
+  z-index: 4;
+}
+.home-door-fan img {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  width: 62%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 2px solid var(--lcd-ink);
+  box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.55);
+  transition: transform 0.38s var(--ease-spring), opacity 0.22s var(--ease-snap);
+}
+.home-door-fan .fan-c1 {
+  transform: translateX(-72%) rotate(-9deg) scale(0.86);
+  opacity: 0.88;
+}
+.home-door-fan .fan-c2 {
+  transform: translateX(-50%) translateY(-4%) scale(0.94);
+  z-index: 2;
+}
+.home-door-fan .fan-c3 {
+  transform: translateX(-28%) rotate(9deg) scale(0.86);
+  opacity: 0.88;
+}
+.home-portal-left:hover .fan-c1,
+.home-portal-left:focus-visible .fan-c1 {
+  transform: translateX(-96%) translateY(-12%) rotate(-15deg) scale(0.96);
+  opacity: 1;
+}
+.home-portal-left:hover .fan-c2,
+.home-portal-left:focus-visible .fan-c2 {
+  transform: translateX(-50%) translateY(-18%) scale(1.06);
+}
+.home-portal-left:hover .fan-c3,
+.home-portal-left:focus-visible .fan-c3 {
+  transform: translateX(-4%) translateY(-12%) rotate(15deg) scale(0.96);
+  opacity: 1;
+}
+
+/* Current Competition Mini-Poster Card inside Right Doorway Arch */
+.home-door-poster {
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: 17.5%;
+  padding: clamp(5px, 0.65vw, 10px) clamp(4px, 0.5vw, 8px);
+  background: rgba(242, 240, 232, 0.94);
+  border: 2px solid var(--lcd-ink);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.52);
+  text-align: center;
+  z-index: 4;
+  pointer-events: none;
+  transform: rotate(-1.5deg);
+  transition: transform 0.36s var(--ease-spring), background 0.2s var(--ease-snap);
+}
+.home-portal-right:hover .home-door-poster,
+.home-portal-right:focus-visible .home-door-poster {
+  transform: translateY(-6px) rotate(0deg) scale(1.04);
+  background: #FFFDF0;
+}
+.home-door-poster .poster-kicker {
+  display: inline-block;
+  padding: 1px 5px;
+  background: var(--lcd-ink);
+  color: var(--banana);
+  font-family: var(--font-px);
+  font-size: clamp(7px, 0.62vw, 10px);
+  font-weight: 700;
+}
+.home-door-poster strong {
+  display: block;
+  margin: 3px 0 2px;
+  font-family: var(--font-px-cjk);
+  font-size: clamp(10px, 1.05vw, 17px);
+  color: var(--lcd-ink);
+}
+.home-door-poster small {
+  display: block;
+  font-family: var(--font-body);
+  font-size: clamp(7.5px, 0.64vw, 10.5px);
+  font-weight: 700;
+  color: var(--lcd-ink-soft);
+  line-height: 1.3;
+}
+
+/* Clear Action Pills Pinned to Doorway Footings (Always visible on desktop + touch!) */
+.home-door-cta {
+  position: absolute;
+  left: 50%;
+  bottom: 3.5%;
+  transform: translateX(-50%);
+  padding: clamp(3px, 0.4vw, 6px) clamp(8px, 0.9vw, 14px);
+  background: var(--lcd-card);
+  color: var(--lcd-ink);
+  border: 2px solid var(--lcd-ink);
+  box-shadow: 2.5px 2.5px 0 var(--lcd-ink);
+  font-family: var(--font-px-cjk);
+  font-size: clamp(9.5px, 0.9vw, 14.5px);
+  font-weight: 700;
+  white-space: nowrap;
+  z-index: 5;
+  pointer-events: none;
+  transition: transform 0.24s var(--ease-spring), background 0.18s var(--ease-snap);
+}
+.home-door-cta.is-yellow,
+.home-portal:hover .home-door-cta {
+  background: var(--banana);
+}
+.home-portal:hover .home-door-cta {
+  transform: translateX(-50%) translateY(-2px);
+}
+
+/* Mobile Portrait Touch Cards (hidden on desktop/tablet landscape) */
+.home-mobile-cards {
+  display: none;
+}
+
+@media (max-width: 680px) {
+  .home-lcd-host {
+    height: auto;
+    overflow: visible;
+    padding-bottom: 12px;
+  }
+  .home-lcd-stage {
+    aspect-ratio: 3000 / 1195;
+    height: auto;
+  }
+  .home-sky-note,
+  .home-door-fan,
+  .home-door-poster,
+  .home-door-cta {
+    display: none;
+  }
+  .home-mobile-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 10px 6px;
+  }
+  .home-mobile-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .home-mob-entry {
+    padding: 10px;
+    text-decoration: none;
+    color: var(--lcd-ink);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .home-mob-entry strong {
+    font-family: var(--font-px-cjk);
+    font-size: 13.5px;
+    line-height: 1.25;
+  }
+  .home-mob-entry span {
+    font-size: 11.5px;
+    color: var(--lcd-ink-soft);
+    font-weight: 600;
+  }
+  .home-mob-thumbs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+  }
+  .home-mob-thumbs img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border: 1.5px solid var(--lcd-ink);
+  }
+  .home-mob-poster {
+    padding: 8px 6px;
+    background: var(--lcd-ink);
+    color: var(--banana);
+    font-family: var(--font-px-cjk);
+    font-size: 11.5px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.4;
+  }
+}
+
+/* Center Dancing Bauhaus Pixel Monkey (EXACT symmetric torso alignment on V18 assets/home3/) */
+.home-monkey-shadow {
+  position: absolute;
+  left: 43.2%;
+  top: 87.2%;
+  width: 13.4%;
+  height: 3.1%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(22, 26, 19, 0.28) 0%, rgba(22, 26, 19, 0.08) 62%, transparent 78%);
+  z-index: 13;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.home-monkey-btn {
+  position: absolute;
+  left: 37.5333%;
+  top: 34.6444%;
+  width: 24.6667%;
+  height: 55.3975%;
+  z-index: 14;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  display: block;
+  transform-origin: 50% 92%;
+  will-change: transform;
+}
+.home-monkey-img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  opacity: 0;
+}
+.home-monkey-img.is-shown {
+  opacity: 1;
+}
+
+.home-dance-hit {
+  position: absolute;
+  left: 43%;
+  top: 89.2%;
+  width: 14%;
+  height: 9.0%;
+  z-index: 15;
+  border: 0;
+  background: transparent;
+}
+
+.dance-note {
+  position: absolute;
+  z-index: 18;
+  pointer-events: none;
+  font-family: var(--font-px-cjk);
+  font-weight: 900;
+  font-size: clamp(16px, 1.8vw, 26px);
+  color: var(--lcd-ink);
+  text-shadow: 2px 2px 0 var(--banana);
+  will-change: transform, opacity;
+}
+
+/* ==========================================================================
+   2. FULL-SCREEN ALL-PIXEL GREENHOUSE GAME (100% V7 FAITHFUL · ZERO YELLOW SHELL)
+   ========================================================================== */
+.px-game-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  background: #1B2319;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.92);
+  transition:
+    opacity 0.30s var(--ease-snap),
+    transform 0.46s var(--ease-spring);
+}
+.px-game-overlay.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+.px-game-stage {
+  position: relative;
+  width: min(100vw, calc(100vh * 16 / 9));
+  height: min(100vh, calc(100vw * 9 / 16));
+  overflow: hidden;
+  user-select: none;
+  box-shadow: 0 0 80px rgba(0, 0, 0, 0.55);
+}
+
+.px-game-bg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.px-game-hud {
+  position: absolute;
+  top: 4.35%;
+  right: 2.05%;
+  height: 5.95%;
+  display: flex;
+  align-items: stretch;
+  gap: clamp(6px, 0.8vw, 14px);
+  z-index: 30;
+}
+
+.px-hud-box {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(6px, 0.65vw, 11px);
+  padding: 0 clamp(10px, 1.15vw, 18px);
+  background: #F4EFE0;
+  color: #161A13;
+  border: clamp(2px, 0.22vw, 3.5px) solid #161A13;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.68),
+    inset 0 -2px 0 rgba(22, 26, 19, 0.16),
+    4px 4px 0 rgba(22, 26, 19, 0.50);
+  font-family: var(--font-px-cjk);
+  font-size: clamp(11px, 1.15vw, 20px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.22s var(--ease-spring), background 0.18s var(--ease-snap);
+}
+.px-hud-box:hover {
+  transform: translateY(-2px);
+  background: #FFF2A6;
+}
+.px-hud-box:active {
+  transform: translateY(1px);
+}
+
+.px-hud-exit {
+  background: #232920;
+  color: #F6F5E8;
+}
+.px-hud-exit:hover {
+  background: #30392C;
+  color: var(--banana);
+}
+.px-hud-exit .x-mark {
+  color: var(--banana);
+  font-weight: 900;
+}
+
+.px-dex-slots {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+}
+.px-dex-slot {
+  width: clamp(8px, 0.72vw, 13px);
+  height: clamp(8px, 0.72vw, 13px);
+  background: #4E5448;
+  border: 1.5px solid #161A13;
+  transition: background 0.24s var(--ease-spring), transform 0.28s var(--ease-spring);
+}
+.px-dex-slot.is-caught {
+  background: var(--banana);
+  transform: scale(1.1);
+}
+
+.px-coin-dot {
+  display: inline-block;
+  width: clamp(8px, 0.68vw, 11px);
+  height: clamp(8px, 0.68vw, 11px);
+  background: var(--banana);
+  border: 1.5px solid #161A13;
+}
+
+.px-game-ribbon-hot {
+  position: absolute;
+  left: 38.0%;
+  top: 13.5%;
+  width: 24.0%;
+  height: 5.5%;
+  z-index: 20;
+  transition: box-shadow 0.22s var(--ease-spring);
+}
+.px-game-ribbon-hot:hover {
+  box-shadow: 0 0 0 2.5px var(--banana);
+}
+
+.px-game-building-hot {
+  position: absolute;
+  z-index: 15;
+  transition: background 0.22s var(--ease-snap), box-shadow 0.25s var(--ease-spring);
+}
+.px-game-building-left {
+  left: 4.5%;
+  top: 44%;
+  width: 25.5%;
+  height: 41%;
+}
+.px-game-building-right {
+  left: 68.5%;
+  top: 42%;
+  width: 28.5%;
+  height: 44%;
+}
+.px-game-building-hot:hover {
+  background: rgba(255, 212, 31, 0.12);
+  box-shadow: inset 0 0 0 3px rgba(255, 212, 31, 0.75);
+}
+
+.px-vine-banana {
+  position: absolute;
+  top: 30.18%;
+  width: 5.8%;
+  height: 12.6%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  z-index: 24;
+  transform-origin: 54% 6%;
+  will-change: transform;
+  transition: filter 0.2s var(--ease-snap);
+}
+.px-vine-banana img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 0 rgba(22, 26, 19, 0.24));
+}
+.px-vine-banana:hover img {
+  filter: drop-shadow(0 0 8px rgba(255, 224, 60, 0.92)) brightness(1.06);
+}
+.px-vine-banana.is-falling {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.px-banana-label {
+  position: absolute;
+  top: 43.3%;
+  transform: translateX(-50%);
+  padding: 2px clamp(4px, 0.45vw, 8px);
+  background: #F4EFE0;
+  color: #161A13;
+  border: 2.5px solid #161A13;
+  box-shadow: 3px 3px 0 rgba(22, 26, 19, 0.44);
+  font-family: var(--font-px-cjk);
+  font-size: clamp(9px, 0.96vw, 17px);
+  font-weight: 700;
+  white-space: nowrap;
+  z-index: 23;
+  transition: background 0.18s var(--ease-snap), transform 0.24s var(--ease-spring), border-color 0.18s;
+}
+.px-banana-label.is-caught {
+  background: #FFF09A;
+}
+.px-banana-label.is-hot {
+  background: var(--banana);
+  border-color: #D14722;
+  transform: translateX(-50%) translateY(-2px) scale(1.06);
+}
+
+.px-falling-banana {
+  position: absolute;
+  width: 5.8%;
+  height: 12.6%;
+  z-index: 27;
+  pointer-events: none;
+  will-change: transform;
+}
+.px-falling-banana img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.px-game-monkey {
+  position: absolute;
+  left: 44.5%;
+  top: 63.5%;
+  width: 10.2%;
+  height: 26.2%;
+  z-index: 26;
+  pointer-events: none;
+  transform-origin: 50% 92%;
+  will-change: transform;
+}
+.px-game-monkey img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.px-monkey-shadow {
+  position: absolute;
+  left: 46.2%;
+  top: 89.2%;
+  width: 6.6%;
+  height: 1.8%;
+  border-radius: 50%;
+  background: rgba(95, 72, 38, 0.34);
+  z-index: 22;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.px-catch-bubble {
+  position: absolute;
+  left: 50%;
+  top: 52.2%;
+  transform: translate(-50%, 10px) scale(0.84);
+  padding: clamp(5px, 0.55vw, 9px) clamp(12px, 1.3vw, 22px);
+  background: #F6F1E2;
+  color: #B93524;
+  border: clamp(2.5px, 0.24vw, 4px) solid #161A13;
+  box-shadow: 4px 4px 0 rgba(22, 26, 19, 0.45);
+  font-family: var(--font-px-cjk);
+  font-size: clamp(12px, 1.35vw, 23px);
+  font-weight: 700;
+  white-space: nowrap;
+  z-index: 32;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s var(--ease-snap), transform 0.36s var(--ease-spring);
+}
+.px-catch-bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  width: 10px;
+  height: 10px;
+  background: #F6F1E2;
+  border-right: 3px solid #161A13;
+  border-bottom: 3px solid #161A13;
+  transform: translateX(-50%) rotate(45deg);
+}
+.px-catch-bubble.is-show {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.px-game-bot-btn {
+  position: absolute;
+  top: 89.26%;
+  height: 6.57%;
+  z-index: 29;
+  text-decoration: none;
+  transition: transform 0.22s var(--ease-spring), box-shadow 0.2s var(--ease-snap), background 0.18s;
+}
+.px-game-bot-btn:hover {
+  transform: translateY(-2.5px);
+  background: rgba(255, 230, 90, 0.20);
+  box-shadow: 0 0 0 2.5px var(--banana), 0 5px 0 rgba(22, 26, 19, 0.44);
+}
+.px-game-bot-btn:active {
+  transform: translateY(1.5px);
+}
+
+.px-bot-hall   { left: 7.08%;  width: 11.98%; }
+.px-bot-reg    { left: 20.05%; width: 9.90%;  }
+.px-bot-submit { left: 71.67%; width: 12.19%; }
+.px-bot-rules  { left: 84.74%; width: 7.08%;  }
+
+.px-game-spark {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--banana);
+  border: 2px solid #161A13;
+  z-index: 31;
+  pointer-events: none;
+}
+
+.px-dex-drawer {
+  position: absolute;
+  top: 12%;
+  right: 2.05%;
+  width: min(390px, 44%);
+  background: #F4EFE0;
+  border: 3px solid #161A13;
+  box-shadow: 5px 5px 0 rgba(22, 26, 19, 0.55);
+  padding: 14px 16px;
+  z-index: 40;
+  color: #161A13;
+  font-family: var(--font-px-cjk);
+  display: none;
+}
+.px-dex-drawer.is-open {
+  display: block;
+}
+.px-dex-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+.px-dex-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: #E5E1CE;
+  border: 2px solid #161A13;
+  font-size: 12px;
+  font-weight: 700;
+}
+.px-dex-item.is-caught {
+  background: #FFF1A2;
+}
+.px-dex-item img {
+  width: 24px;
+  height: 28px;
+  object-fit: contain;
+}

@@ -1,0 +1,1074 @@
+/* ==========================================================================
+   BANANA MONKEY CO-OP · V17 8K-Supersampled Full-Bleed Playdate Shell
+   + STRONGER RETRO PIXEL-OS INTERFACE PRIMITIVES
+   - ZERO plain yellow outer margins (console fills 100% viewport edge-to-edge!)
+   - Real V17 VDI-24 bead-blasted plastic, 45° mitered bezel, flat stepped keycaps
+   ========================================================================== */
+
+/* ---------- Outer Full-Bleed Edge-to-Edge V17 Console ---------- */
+.pd-shell {
+  position: relative;
+  width: 100%;
+  max-width: none; /* 100% full-bleed across entire viewport width! */
+  margin: 0;
+  background: var(--abs-yellow);
+}
+
+/* HOMEPAGE: 100% FULL-VIEWPORT CONSOLE — ZERO SOLID YELLOW BACKGROUND EVER! */
+body.page-home {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100vh;
+  overflow: hidden;
+  background: #181B15;
+}
+body.page-home .pd-shell {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---------- 1. V17 4K-SUPERSAMPLED TOP HOUSING PLATE (3840 × 510) ---------- */
+.hw-top {
+  position: relative;
+  width: 100%;
+  flex: 0 0 auto;
+  aspect-ratio: 3840 / 510;
+  z-index: 20;
+  user-select: none;
+  /* Exact 54/7680 overlap so curved 45° mitered top bezel corners drape cleanly over LCD */
+  margin-bottom: -0.703125%;
+  pointer-events: none;
+}
+
+.hw-plate-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Brand Home Hotspot over real V17 pad-printed Bauhaus Monkey + 香蕉猴作社 */
+.hw-brand-link {
+  position: absolute;
+  left: 8.4%;
+  top: 16%;
+  width: 39%;
+  height: 62%;
+  pointer-events: auto;
+  border-radius: 4px;
+  transition: transform 0.24s var(--ease-spring);
+}
+.hw-brand-link:hover {
+  transform: scale(1.015);
+}
+
+/* Glowing amber LED left of ivory PBT slot cartridge */
+.hw-slot-led {
+  position: absolute;
+  left: 71.8%;
+  top: 30.8%;
+  width: 2.3%;
+  aspect-ratio: 1 / 1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.32s var(--ease-snap);
+}
+.hw-slot-led.is-lit {
+  opacity: 1;
+}
+
+/* Live interactive text seated cleanly inside V17 pebbled ivory PBT slot cartridge */
+.hw-slot-btn {
+  position: absolute;
+  left: 75.35%;
+  top: 27.6%;
+  width: 14.0%;
+  height: 20.4%;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: #161A13;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: clamp(10px, 1.05vw, 20px);
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  border-radius: 3px;
+  transition: transform 0.24s var(--ease-spring), background 0.18s var(--ease-snap);
+}
+.hw-slot-btn:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 212, 31, 0.30);
+}
+.hw-slot-btn:active {
+  transform: translateY(1.5px) scale(0.98);
+}
+
+/* ---------- 2. MIDDLE STRETCHED ROW (EXACT 420 : 3000 : 420 = 10.9375% : 78.125% : 10.9375%) ---------- */
+.hw-mid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 10.9375% 78.125% 10.9375%;
+  width: 100%;
+  align-items: stretch;
+  z-index: 10;
+}
+
+/* On homepage, .hw-mid stretches dynamically to fill 100% between top plate and bottom deck! */
+body.page-home .hw-mid {
+  flex: 1 1 0;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.hw-rail-left {
+  position: relative;
+  background-image: url('../assets/hw3/hw_rail_l_tile.jpg');
+  background-repeat: repeat-y;
+  background-position: top left;
+  background-size: 100% auto;
+}
+
+.hw-rail-right {
+  position: relative;
+  background-image: url('../assets/hw3/hw_rail_r_tile.jpg');
+  background-repeat: repeat-y;
+  background-position: top right;
+  background-size: 100% auto;
+}
+
+/* Sticky V17 CNC Brushed-Steel + Diamond-Knurled Folding Crank */
+.hw-crank-sticky {
+  position: sticky;
+  top: clamp(120px, 28vh, 330px);
+  width: 100%;
+  aspect-ratio: 420 / 540;
+  z-index: 15;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.hw-crank-sticky:active {
+  cursor: grabbing;
+}
+body.page-home .hw-crank-sticky {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+}
+
+.hw-crank-cavity {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Exact alignment of V18 CNC brushed steel arm + diamond-knurled grip over empty sculpted cavity */
+.hw-crank-arm-wrap {
+  position: absolute;
+  left: 33.81%;
+  top: 12.963%;
+  width: 54.762%;
+  height: 66.667%;
+  transform-origin: 24% 81%;
+  will-change: transform;
+  pointer-events: none;
+}
+.hw-crank-arm-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  filter: drop-shadow(3px 5px 5px rgba(40, 28, 0, 0.30));
+}
+
+.hw-crank-hint {
+  position: absolute;
+  left: 28%;
+  right: 6%;
+  bottom: -12%;
+  text-align: center;
+  font-family: var(--font-px);
+  font-size: clamp(7px, 0.56vw, 10px);
+  letter-spacing: 0.08em;
+  color: rgba(88, 66, 4, 0.78);
+  pointer-events: none;
+  text-shadow: 0 1px 0 rgba(255, 240, 140, 0.6);
+}
+body.page-home .hw-crank-hint {
+  display: none;
+}
+
+/* ---------- 3. CENTER REFLECTIVE SHARP MEMORY-LCD SCREEN (STRONGER PIXEL MATRIX!) ---------- */
+.hw-lcd {
+  position: relative;
+  min-width: 0;
+  background-color: var(--lcd-bg);
+  /* Visible authentic Sharp Memory-LCD reflective square pixel-cell matrix grid! */
+  background-image:
+    linear-gradient(90deg, rgba(22, 26, 19, 0.065) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(22, 26, 19, 0.065) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(255, 255, 245, 0.08) 0%, rgba(0, 0, 0, 0.03) 100%);
+  background-size: 4px 4px, 4px 4px, 100% 100%;
+  color: var(--lcd-ink);
+  box-shadow:
+    inset 0 8px 16px rgba(0, 0, 0, 0.26),
+    inset 7px 0 14px rgba(0, 0, 0, 0.20),
+    inset -5px 0 10px rgba(0, 0, 0, 0.14),
+    inset 0 -5px 10px rgba(0, 0, 0, 0.14);
+  overflow: hidden;
+}
+
+/* Top-left diagonal anti-glare optical cover glass reflection matching V17 8K master */
+.hw-lcd::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 30;
+  background: linear-gradient(
+    118deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.12) 17%,
+    rgba(255, 255, 255, 0.0) 17.4%,
+    transparent 100%
+  );
+}
+
+/* Homepage LCD fills 100% of middle sunken window cleanly */
+body.page-home .hw-lcd {
+  height: 100%;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+body.page-home .hw-lcd::before {
+  /* Homepage base image already carries V17 optical glass reflection */
+  display: none;
+}
+
+/* Subpages LCD inner container with retro pixel corner brackets & pixel scrollbar */
+.lcd-inner {
+  position: relative;
+  z-index: 5;
+  padding: clamp(20px, 2.3vw, 36px) clamp(36px, 3.8vw, 58px) clamp(28px, 3vw, 46px) clamp(24px, 2.8vw, 44px);
+  min-height: clamp(540px, 74vh, 900px);
+}
+
+/* Iconic Retro 1-Bit Pixel Corner Brackets inside every subpage LCD (echoes homepage LCD!) */
+.lcd-inner::before,
+.lcd-inner::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+  z-index: 12;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+.lcd-inner::before {
+  left: 10px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h12v3H3v9H0V0zm15 0h3v3h-3V0zm5 0h2v3h-2V0zM0 15h3v3H0v-3zm0 5h3v2H0v-2z' fill='%23161A13'/%3E%3C/svg%3E");
+}
+.lcd-inner::after {
+  right: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' shape-rendering='crispEdges'%3E%3Cpath d='M10 0h12v12h-3V3h-9V0zM4 0h3v3H4V0zM0 0h2v3H0V0zm19 15h3v3h-3v-3zm0 5h3v2h-3v-2z' fill='%23161A13'/%3E%3C/svg%3E");
+}
+
+/* Authentic Vertical Pixel Scrollbar Track on right edge of Scheme C LCD */
+.lcd-px-scrollbar {
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  right: 8px;
+  width: 16px;
+  border: 2.5px solid var(--lcd-ink);
+  background: #CED2BF;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: auto;
+}
+.lcd-px-sb-btn {
+  width: 100%;
+  height: 16px;
+  border: 0;
+  padding: 0;
+  background: #E2E5D5;
+  color: var(--lcd-ink);
+  font-family: var(--font-px);
+  font-size: 8px;
+  line-height: 16px;
+  text-align: center;
+  font-weight: 900;
+}
+.lcd-px-sb-btn:first-child { border-bottom: 2.5px solid var(--lcd-ink); }
+.lcd-px-sb-btn:last-child  { border-top: 2.5px solid var(--lcd-ink); }
+.lcd-px-sb-btn:hover { background: var(--banana); }
+
+.lcd-px-sb-track {
+  position: relative;
+  flex: 1;
+  background-image: var(--px-dither-bold);
+  background-size: 4px 4px;
+}
+.lcd-px-sb-thumb {
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  top: 0;
+  height: 68px;
+  background: var(--lcd-ink);
+  border-top: 2px solid #596052;
+  border-bottom: 2px solid #090B08;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lcd-px-sb-thumb::after {
+  content: "";
+  width: 6px;
+  height: 8px;
+  border-top: 2px solid var(--banana);
+  border-bottom: 2px solid var(--banana);
+}
+
+/* ---------- 4. V17 4K-SUPERSAMPLED BOTTOM FLAT-KEYCAP CONTROL DECK (3840 × 510) ---------- */
+.hw-bottom {
+  position: relative;
+  width: 100%;
+  flex: 0 0 auto;
+  aspect-ratio: 3840 / 510;
+  z-index: 20;
+  user-select: none;
+  /* Exact 56/7680 overlap so curved 45° mitered bottom bezel corners drape cleanly over LCD */
+  margin-top: -0.729166%;
+  pointer-events: none;
+}
+
+/* Interactive hotspots over V17 FLAT-TOP STEPPED KEYCAPS */
+.hw-dome-hot {
+  position: absolute;
+  top: 34.118%;
+  width: 6.40625%;
+  height: 48.235%;
+  pointer-events: auto;
+  border-radius: 50%;
+  display: block;
+  text-decoration: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  transition: transform 0.22s var(--ease-spring), filter 0.18s var(--ease-snap);
+}
+.hw-dome-hot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.20s var(--ease-snap);
+  pointer-events: none;
+}
+.hw-dome-hot:hover img,
+.hw-dome-hot.is-active img {
+  opacity: 1;
+}
+.hw-dome-hot:hover {
+  transform: scale(1.025);
+}
+.hw-dome-hot:active,
+.hw-dome-hot.is-pressed {
+  transform: translateY(2.5px) scale(0.955);
+  filter: brightness(0.94);
+}
+
+.hw-dome-green    { left: 10.664%; }
+.hw-dome-yellow   { left: 17.578%; }
+.hw-dome-orange   { left: 24.531%; }
+.hw-dome-charcoal { left: 31.406%; }
+
+/* Flat stepped A / B matte-ivory PBT buttons */
+.hw-ab-hot {
+  position: absolute;
+  top: 38.2%;
+  width: 5.7%;
+  height: 41.8%;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  pointer-events: auto;
+  transition: transform 0.18s var(--ease-spring), background 0.18s var(--ease-snap);
+}
+.hw-ab-a { left: 76.5%; }
+.hw-ab-b { left: 83.35%; }
+.hw-ab-hot:hover {
+  background: radial-gradient(circle, rgba(255, 212, 31, 0.28) 0%, transparent 72%);
+  transform: scale(1.035);
+}
+.hw-ab-hot:active,
+.hw-ab-hot.is-pressed {
+  transform: translateY(2.5px) scale(0.94);
+  background: radial-gradient(circle, rgba(22, 26, 19, 0.20) 0%, transparent 74%);
+}
+
+/* Visible embossed hardware legends directly beside A / B keys (A=确认 · B=返回) */
+.hw-ab-tag {
+  position: absolute;
+  bottom: 4.5%;
+  pointer-events: auto;
+  border: 1.5px solid rgba(22, 26, 19, 0.55);
+  background: rgba(242, 240, 232, 0.92);
+  color: var(--lcd-ink);
+  font-family: var(--font-px-cjk);
+  font-size: clamp(8.5px, 0.72vw, 12px);
+  font-weight: 700;
+  padding: 1px 6px;
+  line-height: 1.3;
+  letter-spacing: 0.03em;
+  box-shadow: 1.5px 1.5px 0 rgba(22, 26, 19, 0.35);
+  white-space: nowrap;
+  transition: background 0.16s var(--ease-snap), transform 0.2s var(--ease-spring);
+}
+.hw-ab-tag:hover {
+  background: var(--banana);
+  transform: translateY(-1px);
+}
+.hw-ab-tag-a { left: 76.2%; }
+.hw-ab-tag-b { left: 83.1%; }
+
+/* Subtle legal colophon tucked neatly on the lower stone deck */
+.hw-legal-strip {
+  position: absolute;
+  left: 41.2%;
+  bottom: 9.2%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  pointer-events: auto;
+  font-family: var(--font-body);
+  font-size: clamp(9px, 0.72vw, 12px);
+  color: rgba(45, 48, 39, 0.68);
+  font-weight: 600;
+}
+.hw-legal-strip a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px dotted rgba(45, 48, 39, 0.42);
+}
+.hw-legal-strip a:hover {
+  color: var(--lcd-ink);
+  border-bottom-color: var(--lcd-ink);
+}
+
+/* ==========================================================================
+   STRONGER RETRO PIXEL-OS UI PRIMITIVES (INSIDE THE LCD)
+   True stepped pixel staircase borders, crisp pixel typography, Bayer dither
+   accents & hard 1-bit pixel offset shadows across EVERY page!
+   ========================================================================== */
+
+/* Chunky Double-Stepped Pixel Card with True Notched Staircase Corners + Hard Pixel Drop Shadow */
+.px-card {
+  position: relative;
+  background: var(--lcd-card);
+  border: 3px solid var(--lcd-ink);
+  /* Classic 8-bit/Playdate chunky stepped inner pixel highlight + hard solid pixel drop-shadow! */
+  box-shadow:
+    inset 3px 3px 0 rgba(255, 255, 245, 0.50),
+    inset -3px -3px 0 rgba(22, 26, 19, 0.14),
+    5px 5px 0 rgba(22, 26, 19, 0.26);
+  transition:
+    transform 0.28s var(--ease-spring),
+    background-color 0.20s var(--ease-snap),
+    box-shadow 0.24s var(--ease-spring);
+}
+/* Real stepped 2-pixel corner notches at all 4 corners */
+.px-card::before,
+.px-card::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: var(--lcd-bg);
+  pointer-events: none;
+  z-index: 4;
+}
+.px-card::before {
+  top: -3px;
+  left: -3px;
+  box-shadow: 3px 3px 0 0 var(--lcd-ink);
+}
+.px-card::after {
+  bottom: -3px;
+  right: -3px;
+  box-shadow: -3px -3px 0 0 var(--lcd-ink);
+}
+
+.px-card.is-yellow,
+.px-card.is-active {
+  background: var(--banana);
+  box-shadow:
+    inset 3px 3px 0 rgba(255, 248, 175, 0.68),
+    inset -3px -3px 0 rgba(182, 128, 0, 0.32),
+    5px 5px 0 var(--lcd-ink);
+}
+
+/* Authentic Playdate Pixel Top Navigation Bar with Bayer Checkerboard Under-Border */
+.lcd-topbar {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 16px;
+  margin-bottom: 22px;
+  border-bottom: 3px solid var(--lcd-ink);
+}
+.lcd-topbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -7px;
+  height: 4px;
+  background-image: var(--px-dither-bold);
+  background-size: 4px 4px;
+  pointer-events: none;
+}
+
+.lcd-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-self: start;
+}
+.lcd-topbar-center {
+  text-align: center;
+  justify-self: center;
+}
+.lcd-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-self: end;
+}
+
+.lcd-title {
+  margin: 0;
+  font-family: var(--font-px-cjk);
+  font-size: clamp(20px, 2.05vw, 30px);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--lcd-ink);
+  line-height: 1.15;
+  text-shadow: 2px 2px 0 rgba(255, 255, 245, 0.55);
+}
+.lcd-subtitle {
+  margin-top: 4px;
+  font-family: var(--font-px-cjk);
+  font-size: clamp(11px, 0.95vw, 13.5px);
+  color: var(--lcd-ink-soft);
+}
+
+.lcd-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  text-decoration: none;
+  color: var(--lcd-ink);
+  font-family: var(--font-px-cjk);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: var(--lcd-card);
+  border: 2.5px solid var(--lcd-ink);
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 245, 0.55),
+    3px 3px 0 var(--lcd-ink);
+  transition: transform 0.22s var(--ease-spring), background 0.18s var(--ease-snap), box-shadow 0.2s var(--ease-snap);
+}
+.lcd-back-link:hover {
+  background: var(--banana);
+  transform: translate(-1.5px, -1.5px);
+  box-shadow: 4.5px 4.5px 0 var(--lcd-ink);
+}
+.lcd-back-link:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--lcd-ink);
+}
+
+/* Chunky Tactile 8-Bit / Playdate Pixel Buttons */
+.px-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 18px;
+  font-family: var(--font-px-cjk);
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  text-decoration: none;
+  color: var(--lcd-ink);
+  background: var(--lcd-card);
+  border: 2.5px solid var(--lcd-ink);
+  box-shadow:
+    inset 3px 3px 0 rgba(255, 255, 248, 0.58),
+    inset -3px -3px 0 rgba(22, 26, 19, 0.15),
+    4px 4px 0 var(--lcd-ink);
+  transition: transform 0.22s var(--ease-spring), background 0.18s var(--ease-snap), box-shadow 0.2s var(--ease-snap);
+  user-select: none;
+}
+/* Crisp tactile button micro-motion (NEVER resizes text to prevent layout jitter!) */
+.px-btn:hover {
+  transform: translate(-1.5px, -2px) scale(1.018);
+  background: var(--banana-hi);
+  box-shadow:
+    inset 3px 3px 0 rgba(255, 255, 248, 0.65),
+    inset -3px -3px 0 rgba(185, 130, 0, 0.25),
+    5.5px 5.5px 0 var(--lcd-ink);
+}
+.px-btn:active {
+  transform: translate(2.5px, 2.5px) scale(0.985);
+  box-shadow: 1.5px 1.5px 0 var(--lcd-ink);
+}
+.px-btn:disabled,
+.px-btn[aria-disabled="true"] {
+  opacity: 0.56;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: 2px 2px 0 rgba(22, 26, 19, 0.35);
+}
+
+.px-btn-yellow {
+  background: var(--banana);
+  color: var(--lcd-ink);
+  box-shadow:
+    inset 3px 3px 0 rgba(255, 248, 175, 0.78),
+    inset -3px -3px 0 rgba(180, 126, 0, 0.34),
+    4px 4px 0 var(--lcd-ink);
+}
+.px-btn-yellow:hover {
+  background: var(--banana-hi);
+}
+
+.px-btn-dark {
+  background: var(--lcd-ink);
+  color: #F4F5E8;
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.18),
+    4px 4px 0 rgba(22, 26, 19, 0.36);
+}
+.px-btn-dark:hover {
+  background: #282F22;
+  color: var(--banana);
+}
+
+.px-btn-sm {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.px-btn-lg {
+  padding: 13px 24px;
+  font-size: 16.5px;
+}
+
+/* Crisp Pixel Badges & Pills */
+.px-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  font-family: var(--font-px-cjk);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  border: 2.5px solid var(--lcd-ink);
+  background: var(--lcd-card);
+  color: var(--lcd-ink);
+  line-height: 1.15;
+}
+.px-pill-dark {
+  background: var(--lcd-ink);
+  color: var(--banana);
+}
+.px-pill-yellow {
+  background: var(--banana);
+  color: var(--lcd-ink);
+  box-shadow: 3px 3px 0 var(--lcd-ink);
+}
+
+/* Chunky Pixel Inputs & Textareas */
+.px-input,
+.px-textarea,
+.px-select {
+  width: 100%;
+  padding: 10px 13px;
+  background: #E8EBDC;
+  border: 2.5px solid var(--lcd-ink);
+  box-shadow: inset 3px 3px 0 rgba(22, 26, 19, 0.13);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--lcd-ink);
+  outline: none;
+  transition: background 0.18s var(--ease-snap), box-shadow 0.22s var(--ease-spring);
+}
+.px-input:focus,
+.px-textarea:focus,
+.px-select:focus {
+  background: #FFF9CF;
+  box-shadow: inset 3px 3px 0 rgba(22, 26, 19, 0.14), 0 0 0 3px var(--banana);
+}
+.px-textarea {
+  resize: vertical;
+  min-height: 92px;
+  line-height: 1.6;
+}
+
+/* Custom Chunky Pixel Checkboxes */
+.px-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-px-cjk);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--lcd-ink);
+  user-select: none;
+}
+.px-check-label input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 2.5px solid var(--lcd-ink);
+  background: #E8EBDC;
+  box-shadow: 2px 2px 0 var(--lcd-ink);
+  display: inline-grid;
+  place-content: center;
+  flex-shrink: 0;
+  margin: 0;
+  transition: background 0.18s var(--ease-snap), transform 0.2s var(--ease-spring);
+}
+.px-check-label input[type="checkbox"]:checked {
+  background: var(--banana);
+  transform: scale(1.06);
+}
+.px-check-label input[type="checkbox"]:checked::after {
+  content: "✓";
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--lcd-ink);
+  line-height: 1;
+}
+
+/* Authentic Bayer Checkerboard Pixel Dividers */
+.px-divider {
+  height: 3px;
+  background: var(--lcd-ink);
+  margin: 22px 0;
+}
+.px-divider-dither {
+  height: 8px;
+  margin: 24px 0;
+  border-top: 2px solid var(--lcd-ink);
+  border-bottom: 2px solid var(--lcd-ink);
+  background-image: var(--px-dither-bold);
+  background-size: 4px 4px;
+}
+
+/* Scheme C Bottom Hint Strip right before bottom 45° bezel */
+.scheme-c-end-banner {
+  margin-top: 30px;
+  padding: 11px 16px;
+  text-align: center;
+  border: 2px dashed rgba(22, 26, 19, 0.45);
+  background-image: var(--px-dither-light);
+  background-size: 4px 4px;
+  font-family: var(--font-px-cjk);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--lcd-ink-soft);
+  letter-spacing: 0.08em;
+}
+
+/* ---------- Floating Toast & Physics Coin Arc Layer ---------- */
+.bmc-toast {
+  position: fixed;
+  top: 22px;
+  left: 50%;
+  transform: translate(-50%, -18px) scale(0.94);
+  z-index: 9999;
+  background: var(--lcd-ink);
+  color: #F6F7EC;
+  border: 3px solid var(--banana);
+  padding: 10px 20px;
+  font-family: var(--font-px-cjk);
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  box-shadow: 5px 5px 0 rgba(22, 26, 19, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s var(--ease-snap), transform 0.34s var(--ease-spring);
+}
+.bmc-toast.is-show {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.flying-coin {
+  position: fixed;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #FFF39E 0%, #FFD41F 55%, #C98B00 100%);
+  border: 3px solid var(--lcd-ink);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-px-cjk);
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--lcd-ink);
+  z-index: 9998;
+  pointer-events: none;
+  box-shadow: 3px 3px 0 rgba(22, 26, 19, 0.42);
+}
+
+/* Banana-Throw Like Animation + Monkey Cover Clip + Unsaved Leave Modal */
+.flying-banana-like {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 38px;
+  height: 38px;
+  z-index: 9998;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.flying-banana-like img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(2px 3px 0 rgba(22, 26, 19, 0.4));
+}
+.flying-banana-undo {
+  display: inline-block;
+  padding: 2px 7px;
+  background: var(--lcd-ink);
+  color: #F6F7EC;
+  border: 2px solid var(--banana);
+  font-family: var(--font-px);
+  font-size: 12px;
+  font-weight: 700;
+}
+.banana-pop-tag {
+  position: fixed;
+  transform: translate(-50%, -50%);
+  z-index: 9997;
+  padding: 4px 10px;
+  background: var(--banana);
+  color: var(--lcd-ink);
+  border: 2.5px solid var(--lcd-ink);
+  box-shadow: 3px 3px 0 var(--lcd-ink);
+  font-family: var(--font-px-cjk);
+  font-size: 13px;
+  font-weight: 700;
+  pointer-events: none;
+  animation: bmcPopRise 0.8s var(--ease-spring) forwards;
+}
+@keyframes bmcPopRise {
+  0%   { opacity: 0; transform: translate(-50%, 6px) scale(0.75); }
+  28%  { opacity: 1; transform: translate(-50%, -12px) scale(1.08); }
+  75%  { opacity: 1; transform: translate(-50%, -22px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -34px) scale(0.92); }
+}
+
+.monkey-cover-clip {
+  position: absolute;
+  top: -14px;
+  right: 12px;
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 6px;
+  background: var(--banana);
+  color: var(--lcd-ink);
+  border: 2.5px solid var(--lcd-ink);
+  box-shadow: 3px 3px 0 var(--lcd-ink);
+  font-family: var(--font-px-cjk);
+  font-size: 12px;
+  font-weight: 700;
+  pointer-events: none;
+  animation: bmcClipClamp 0.42s var(--ease-spring);
+  transition: opacity 0.35s var(--ease-snap), transform 0.35s var(--ease-snap);
+}
+.monkey-cover-clip img {
+  height: 30px;
+  width: auto;
+}
+.monkey-cover-clip.is-fade {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+@keyframes bmcClipClamp {
+  0%   { opacity: 0; transform: translateY(-28px) scale(1.18, 0.82); }
+  65%  { opacity: 1; transform: translateY(3px) scale(0.96, 1.06); }
+  100% { opacity: 1; transform: translateY(0) scale(1, 1); }
+}
+
+/* Unsaved Form Leave Guard Modal */
+.bmc-guard-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9800;
+  background: rgba(16, 19, 14, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+.bmc-guard-box {
+  width: min(460px, 94vw);
+  background: var(--lcd-card);
+  border: 3.5px solid var(--lcd-ink);
+  box-shadow: 0 0 0 3px var(--banana), 8px 8px 0 rgba(0, 0, 0, 0.5);
+  padding: 20px 22px;
+}
+
+/* Mobile Compact Touch Dock (ensures 390x844 portrait users have instant thumb access!) */
+.hw-mobile-dock {
+  display: none;
+}
+
+/* ---------- Responsive Graceful Scaling (1920/1440/768/390) ---------- */
+@media (max-width: 900px) {
+  .lcd-topbar {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+  .lcd-topbar-left,
+  .lcd-topbar-right {
+    justify-self: center;
+  }
+  .lcd-inner {
+    padding: 16px 28px 22px 16px;
+  }
+  .hw-legal-strip {
+    display: none;
+  }
+}
+
+@media (max-width: 680px) {
+  body.page-home {
+    height: auto;
+    min-height: 100dvh;
+    overflow-y: auto;
+  }
+  body.page-home .pd-shell {
+    height: auto;
+    min-height: 100dvh;
+  }
+  body.page-home .hw-mid {
+    flex: 1 0 auto;
+    overflow: visible;
+  }
+  .hw-mid {
+    grid-template-columns: 12px 1fr 12px;
+  }
+  .hw-crank-sticky,
+  .lcd-px-scrollbar {
+    display: none;
+  }
+  .lcd-inner {
+    padding: 14px 14px 20px;
+    min-height: 62vh;
+  }
+  .lcd-inner::after {
+    right: 10px;
+  }
+  .hw-ab-tag {
+    font-size: 9px;
+    padding: 1px 4px;
+    bottom: 2%;
+  }
+  .hw-mobile-dock {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    position: sticky;
+    bottom: 0;
+    z-index: 60;
+    background: var(--abs-yellow);
+    border-top: 3px solid var(--lcd-ink);
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+  .hw-mobile-dock a,
+  .hw-mobile-dock button {
+    flex: 1;
+    min-height: 40px;
+    padding: 6px 4px;
+    font-family: var(--font-px-cjk);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    color: var(--lcd-ink);
+    background: var(--lcd-card);
+    border: 2px solid var(--lcd-ink);
+    box-shadow: 2px 2px 0 var(--lcd-ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hw-mobile-dock .is-active {
+    background: var(--banana);
+  }
+  .hw-mobile-dock .mob-ab {
+    flex: 0.72;
+    background: var(--lcd-ink);
+    color: var(--banana);
+  }
+}
+
+@media print {
+  .hw-top, .hw-bottom, .hw-rail-left, .hw-rail-right, .lcd-px-scrollbar, .lcd-topbar, .hw-mobile-dock, .no-print {
+    display: none !important;
+  }
+  .hw-mid {
+    display: block !important;
+  }
+  .hw-lcd {
+    background: #FFF !important;
+    box-shadow: none !important;
+  }
+  body, html {
+    background: #FFF !important;
+  }
+}

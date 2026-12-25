@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>老社员插卡登录 — 香蕉猴作社</title>
+  <link rel="icon" href="assets/logos/logo-main.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/console-c.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+</head>
+<body data-page="login">
+
+  <div id="lcd-mount">
+    <div class="lcd-topbar">
+      <div class="lcd-topbar-left">
+        <a class="lcd-back-link" href="index.html">◀ 返回首页</a>
+      </div>
+      <div class="lcd-topbar-center">
+        <h1 class="lcd-title">老社员登录 · 插入社员证</h1>
+      </div>
+      <div class="lcd-topbar-right">
+        <a class="px-btn px-btn-yellow px-btn-sm" href="join.html" id="link-to-join">新社员免费领证</a>
+      </div>
+    </div>
+
+    <div class="px-card auth-panel">
+      <div style="text-align:center;margin-bottom:18px;">
+        <img class="px-sprite" src="assets/sprites/monkey_avatar.png" alt="社员卡" style="height:82px;margin-bottom:8px;" />
+        <p style="margin:0;font-size:14px;color:var(--lcd-ink-soft);font-weight:700;">
+          输入猴名与口令即可登录（无需重复填写邮箱，登录后可在社员中心修改）。
+        </p>
+      </div>
+
+      <form id="login-form" novalidate>
+        <div class="form-field">
+          <label for="l-name">社员猴名 / 12 位备用恢复钥匙</label>
+          <input class="px-input" id="l-name" type="text" placeholder="芭娜娜 或 XXXX-XXXX-XXXX" value="芭娜娜" required />
+        </div>
+        <div class="form-field">
+          <label for="l-pass">登录口令</label>
+          <input class="px-input" id="l-pass" type="password" placeholder="输入口令" value="demo" required />
+        </div>
+
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;">
+          <button type="submit" class="px-btn px-btn-yellow px-btn-lg" data-a-confirm style="flex:1;">▶ 登录社员证</button>
+          <button type="button" class="px-btn px-btn-lg" id="btn-demo-login">一键演示登录（芭娜娜）</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="scheme-c-end-banner">
+      ▼ 已浏览至登录页最底端，下方即出现掌机实体按键底座 ▼
+    </div>
+  </div>
+
+  <script src="js/spring.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/console-c.js"></script>
+  <script>
+    window.BMCConsole.init({ active: 'login', isHome: false });
+    const params = new URLSearchParams(window.location.search);
+    const returnUrl = params.get('return') || 'card.html';
+
+    const joinLink = document.getElementById('link-to-join');
+    if (joinLink && params.get('return')) {
+      joinLink.href = `join.html?return=${encodeURIComponent(params.get('return'))}`;
+    }
+
+    function doDemoLogin(customName) {
+      const m = window.BMCStore.getMember();
+      if (!m || (customName && customName !== m.name)) {
+        window.BMCStore.saveMember({
+          id: 'NO.0042',
+          name: customName || '芭娜娜',
+          password: 'demo',
+          contact: (m && m.contact) || '',
+          pose: 'cheer',
+          coins: (m && typeof m.coins === 'number') ? m.coins : 3,
+          joinedAt: '2026.12',
+          backupKey: 'BANA-7K9Q-M2X4',
+          keySaved: true,
+        });
+      }
+      window.BMCMotion.showToast(params.get('return') ? '登录成功！正在返回你刚才浏览的位置…' : '社员证校验通过！正在进入社员中心…');
+      setTimeout(() => { window.location.href = returnUrl; }, 520);
+    }
+
+    document.getElementById('login-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('l-name').value.trim();
+      const pass = document.getElementById('l-pass').value;
+      if (!name) { window.BMCMotion.showToast('请输入社员猴名或 12 位备用恢复钥匙'); return; }
+      if (pass.length < 4) { window.BMCMotion.showToast('请输入至少 4 位登录口令'); return; }
+      doDemoLogin(name.includes('-') ? '芭娜娜' : name);
+    });
+    document.getElementById('btn-demo-login')?.addEventListener('click', () => doDemoLogin('芭娜娜'));
+  </script>
+</body>
+</html>

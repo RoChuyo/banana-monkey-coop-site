@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>查回执与作品管理 — 香蕉猴作社</title>
+  <link rel="icon" href="assets/logos/logo-main.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/console-c.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+</head>
+<body data-page="card">
+
+  <div id="lcd-mount">
+    <div class="lcd-topbar">
+      <div class="lcd-topbar-left">
+        <a class="lcd-back-link" href="card.html">◀ 社员中心</a>
+      </div>
+      <div class="lcd-topbar-center">
+        <h1 class="lcd-title">回执进度查询与作品管理</h1>
+      </div>
+      <div class="lcd-topbar-right">
+        <a class="px-btn px-btn-yellow px-btn-sm" href="submit.html">▶ 提交作品</a>
+      </div>
+    </div>
+
+    <!-- Receipt Code Lookup Bar -->
+    <section class="px-card" style="padding:14px 18px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+      <form id="receipt-search-form" style="display:flex;gap:8px;flex:1;min-width:240px;flex-wrap:wrap;">
+        <input class="px-input" id="receipt-q" type="text" placeholder="输入回执编号精准定位（例如：RC-2026-013）" style="flex:1;min-width:190px;padding:8px 11px;font-size:13.5px;" />
+        <button type="submit" class="px-btn px-btn-dark px-btn-sm">查询回执</button>
+        <button type="button" class="px-btn px-btn-sm" id="receipt-clear" hidden>显示全部</button>
+      </form>
+      <a class="px-btn px-btn-sm" href="admin.html">去审核台体验审核流 →</a>
+    </section>
+
+    <div style="font-size:12.5px;color:var(--lcd-ink-soft);font-weight:700;margin-bottom:14px;">
+      说明：提交成功后获得「投稿回执」（不代表已上展）；待管理员审核通过并在品种馆实际展出后，即可解锁下载「参展证明」。
+    </div>
+
+    <div id="author-list-root" style="display:flex;flex-direction:column;gap:16px;"></div>
+
+    <div class="scheme-c-end-banner">
+      ▼ 已浏览至作品管理最底端，下方即出现掌机实体按键底座 ▼
+    </div>
+  </div>
+
+  <script src="js/spring.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/console-c.js"></script>
+  <script src="js/cert.js"></script>
+  <script>
+    window.BMCConsole.init({ active: 'card', isHome: false });
+
+    const params = new URLSearchParams(window.location.search);
+    let receiptFilter = params.get('receipt') || '';
+    const qInput = document.getElementById('receipt-q');
+    const clearBtn = document.getElementById('receipt-clear');
+    const root = document.getElementById('author-list-root');
+    let editingId = null;
+
+    if (receiptFilter) qInput.value = receiptFilter;
+
+    const STATUS_BADGE = {
+      pending_email:  { label: '● 已收件 · 待验证邮箱（未上展）', cls: 'px-pill-dark' },
+      pending_review: { label: '⏳ 已收件 · 待审核（未上展）', cls: 'px-pill-yellow' },
+      approved:       { label: '✓ 已审核上展（可下载参展证明）', cls: 'px-pill-yellow' },
+      revision:       { label: '✎ 退回修改 · 凭回执补件', cls: 'px-pill-dark' },
+      withdrawn:      { label: '已撤稿（不再展出）', cls: '' },
+    };
+
+    function renderAuthorWorks() {
+      let items = window.BMCStore.getReviewItems();
+      if (receiptFilter) {
+        const hit = window.BMCStore.findWorkByReceipt(receiptFilter);
+        items = hit ? [hit] : [];
+        clearBtn.hidden = false;
+      } else {
+        clearBtn.hidden = true;
+      }
+
+      if (items.length === 0) {
+        root.innerHTML = `
+          <div class="px-card auth-panel" style="text-align:center;">
+            <img class="px-sprite" src="assets/sprites/monkey_avatar.png" alt="" style="height:82px;margin-bottom:8px;">
+            <h2 style="margin:0 0 8px;font-size:20px;">${receiptFilter ? `未找到回执「${receiptFilter}」对应的作品` : '暂无投稿记录'}</h2>
+            <p style="margin:0 0 16px;font-size:13.5px;color:var(--lcd-ink-soft);">请核对回执编号，或提交一件新作品获取回执。</p>
+            ${receiptFilter ? '<button type="button" class="px-btn" id="btn-reset-empty">查看全部记录</button>' : '<a class="px-btn px-btn-yellow" href="submit.html">▶ 提交作品</a>'}
+          </div>`;
+        document.getElementById('btn-reset-empty')?.addEventListener('click', () => {
+          receiptFilter = ''; qInput.value = ''; renderAuthorWorks();
+        });
+        return;
+      }
+
+      root.innerHTML = items.map((w) => {
+        const st = STATUS_BADGE[w.reviewStatus] || STATUS_BADGE.pending_review;
+        const isEdit = editingId === w.id;
+        const isApproved = w.reviewStatus === 'approved';
+        const isWithdrawn = w.reviewStatus === 'withdrawn';
+        return `
+          <article class="px-card ${w.reviewStatus === 'revision' ? 'is-yellow' : ''}" style="padding:18px 20px;${isWithdrawn ? 'opacity:0.7;' : ''}">
+            <div style="display:grid;grid-template-columns:190px 1fr;gap:18px;align-items:start;" class="author-row-grid">
+              <div class="hd-photo-frame">
+                <span class="hd-photo-tag">${w.receiptNo || w.num}${w.isSample ? ' · 示例' : ''}</span>
+                <img class="hd-photo" src="${w.photo}" alt="${w.title}" />
+              </div>
+
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+                  <span class="px-pill ${st.cls}">${st.label}</span>
+                  <span style="font-size:12px;font-weight:800;color:var(--lcd-muted);">
+                    回执：<code>${w.receiptNo || w.num}</code> · ${w.awardEntry ? '展出并参赛' : '仅展出'}
+                  </span>
+                </div>
+
+                ${
+                  isEdit
+                    ? `<form class="author-edit-form" data-id="${w.id}" style="display:flex;flex-direction:column;gap:10px;">
+                         <input class="px-input" name="title" value="${w.title}" required />
+                         <input class="px-input" name="material" value="${w.material || ''}" placeholder="材质 / 媒介（选填）" />
+                         ${w.awardEntry ? `<input class="px-input" name="themeNote" value="${w.themeNote || ''}" placeholder="对本期赛题的理解" />` : ''}
+                         <textarea class="px-textarea" name="story" required>${w.story}</textarea>
+                         <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                           <button type="submit" class="px-btn px-btn-dark px-btn-sm">▶ 保存修改并重新提交审核</button>
+                           <button type="button" class="px-btn px-btn-sm btn-cancel-edit">取消</button>
+                         </div>
+                       </form>`
+                    : `<h2 style="margin:0 0 5px;font-size:20px;">${w.title}</h2>
+                       <div style="font-size:13px;color:var(--lcd-ink-soft);margin-bottom:8px;font-weight:700;">
+                         署名：${w.author} &nbsp;·&nbsp; ${w.material || '自由媒介'} &nbsp;·&nbsp; 提交时间：${w.submittedDate || '2026.12'}
+                       </div>
+                       <p style="margin:0 0 12px;font-size:14px;line-height:1.65;font-family:var(--font-body);">${w.story}</p>
+                       ${
+                         w.reviewFeedback
+                           ? `<div style="padding:10px 14px;background:#FFFDF0;border:2px solid var(--lcd-ink);margin-bottom:12px;font-size:13px;line-height:1.6;">
+                                <strong>📋 审核反馈：</strong>${w.reviewFeedback}
+                              </div>`
+                           : ''
+                       }
+                       <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                         ${!isWithdrawn && !w.emailVerified ? `<a class="px-btn px-btn-yellow px-btn-sm" href="verify.html?work=${encodeURIComponent(w.id)}">✉ 验证邮箱</a>` : ''}
+                         ${!isWithdrawn ? `<button type="button" class="px-btn px-btn-sm btn-dl-receipt" data-id="${w.id}">📄 保存投稿回执 (PNG)</button>` : ''}
+                         ${isApproved
+                           ? `<button type="button" class="px-btn px-btn-yellow px-btn-sm btn-dl-cert" data-id="${w.id}">📜 下载参展证明 (PNG)</button>
+                              <a class="px-btn px-btn-sm" href="work.html?id=${encodeURIComponent(w.id)}">查看展签 →</a>`
+                           : (!isWithdrawn ? `<span class="px-pill" style="font-size:11.5px;opacity:0.85;">作品上展后开放下载参展证明</span>` : '')}
+                         ${!isWithdrawn ? `<button type="button" class="px-btn px-btn-sm btn-start-edit" data-id="${w.id}">✎ 凭回执修改</button>` : ''}
+                         ${!isWithdrawn ? `<button type="button" class="px-btn px-btn-sm btn-withdraw" data-id="${w.id}" style="color:#9B2C1B;">✕ 撤稿</button>` : ''}
+                       </div>`
+                }
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      root.querySelectorAll('.btn-dl-receipt').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const w = items.find((x) => x.id === btn.dataset.id);
+          if (w) window.BMCCert?.downloadReceipt(w);
+        });
+      });
+      root.querySelectorAll('.btn-dl-cert').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const w = items.find((x) => x.id === btn.dataset.id);
+          if (w) window.BMCCert?.downloadExhibitCert(w);
+        });
+      });
+      root.querySelectorAll('.btn-start-edit').forEach((btn) => {
+        btn.addEventListener('click', () => { editingId = btn.dataset.id; renderAuthorWorks(); });
+      });
+      root.querySelectorAll('.btn-cancel-edit').forEach((btn) => {
+        btn.addEventListener('click', () => { editingId = null; renderAuthorWorks(); });
+      });
+      root.querySelectorAll('.btn-withdraw').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const w = items.find((x) => x.id === btn.dataset.id);
+          if (!w) return;
+          if (!window.confirm(`确认撤回作品「${w.title}」（${w.receiptNo || w.num}）？撤稿后将不再于品种馆展出。`)) return;
+          window.BMCStore.withdrawUserWork(w.id);
+          window.BMCMotion.showToast(`已撤回作品「${w.title}」并从展厅下架`);
+          renderAuthorWorks();
+        });
+      });
+      root.querySelectorAll('.author-edit-form').forEach((form) => {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(form);
+          window.BMCStore.updateUserWork(form.dataset.id, {
+            title: String(fd.get('title') || ''),
+            material: String(fd.get('material') || ''),
+            themeNote: String(fd.get('themeNote') || ''),
+            story: String(fd.get('story') || ''),
+          });
+          editingId = null;
+          window.BMCMotion.showToast('修改已保存，已重新送入待审核队列！');
+          renderAuthorWorks();
+        });
+      });
+    }
+
+    document.getElementById('receipt-search-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      receiptFilter = qInput.value.trim();
+      renderAuthorWorks();
+    });
+    clearBtn?.addEventListener('click', () => {
+      receiptFilter = '';
+      qInput.value = '';
+      renderAuthorWorks();
+    });
+
+    renderAuthorWorks();
+  </script>
+  <style>
+    @media (max-width: 720px) { .author-row-grid { grid-template-columns: 1fr !important; } }
+  </style>
+</body>
+</html>

@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>社员中心 · 我的社员证 — 香蕉猴作社</title>
+  <link rel="icon" href="assets/logos/logo-main.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/console-c.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+</head>
+<body data-page="card">
+
+  <div id="lcd-mount">
+    <div class="lcd-topbar">
+      <div class="lcd-topbar-left">
+        <a class="lcd-back-link" href="index.html">◀ 返回首页</a>
+      </div>
+      <div class="lcd-topbar-center">
+        <h1 class="lcd-title">社员中心 · 我的社员证</h1>
+      </div>
+      <div class="lcd-topbar-right">
+        <a class="px-btn px-btn-sm" href="author.html">🔍 查回执/进度</a>
+      </div>
+    </div>
+
+    <div id="card-workspace"></div>
+
+    <div class="scheme-c-end-banner">
+      ▼ 已浏览至社员中心最底端，下方即出现掌机实体按键底座 ▼
+    </div>
+  </div>
+
+  <script src="js/spring.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/console-c.js"></script>
+  <script>
+    window.BMCConsole.init({ active: 'card', isHome: false });
+
+    const root = document.getElementById('card-workspace');
+    let flipped = false;
+    let ledgerTab = 'votes'; // 'votes' | 'ledger'
+
+    const POSE_SRC = {
+      cheer: 'assets/sprites/cert_monkey.png',
+      dance: 'assets/home3/home_monkey.png',
+      wave: 'assets/sprites/monkey_timeline.png',
+      proud: 'assets/sprites/monkey_peek_hall.png',
+      think: 'assets/sprites/monkey_avatar.png',
+      banana: 'assets/game2/game_monkey.png',
+    };
+
+    function renderCardPage() {
+      const member = window.BMCStore.getMember();
+      if (!member) {
+        root.innerHTML = `
+          <div class="px-card auth-panel" style="text-align:center;">
+            <img class="px-sprite" src="assets/sprites/monkey_avatar.png" alt="社员猴" style="height:98px;margin-bottom:10px;">
+            <h2 style="margin:0 0 8px;font-size:23px;font-weight:900;">尚未插入社员证</h2>
+            <p style="margin:0 0 20px;font-size:14px;color:var(--lcd-ink-soft);font-weight:600;">
+              免费领取社员证即获 3 枚蕉币，可在品种馆为喜欢的作品投票，并自动保存你的投稿回执与参展记录。
+            </p>
+            <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+              <a class="px-btn px-btn-yellow px-btn-lg" href="join.html" data-a-confirm>▶ 免费领取社员证</a>
+              <a class="px-btn px-btn-lg" href="login.html">老社员登录</a>
+            </div>
+          </div>`;
+        return;
+      }
+
+      const stats = window.BMCStore.getStats();
+      const votesMap = window.BMCStore.getVotesMap();
+      const voteEntries = Object.values(votesMap);
+      const ledger = window.BMCStore.getCoinLedger();
+      const userWorks = window.BMCStore.getUserWorks().filter((w) => w.reviewStatus !== 'withdrawn');
+      const avatarImg = POSE_SRC[member.pose] || POSE_SRC.think;
+
+      root.innerHTML = `
+        <div class="card-split">
+          <!-- LEFT: 3D Flippable Membership Card with Dedicated Flip Icon Button (Separate from A/B!) -->
+          <div>
+            <div class="member-card-stage">
+              <button type="button" class="card-flip-icon-btn" id="btn-flip-icon"
+                      title="${flipped ? '翻回社员证正面' : '翻看社员证背面（投票记录与备用钥匙）'}"
+                      aria-label="${flipped ? '翻回正面' : '翻到背面'}">⇄ 翻面</button>
+
+              <div class="member-card-flipper ${flipped ? 'is-flipped' : ''}" id="card-flipper">
+                <!-- FRONT (Strictly ZERO private email!) -->
+                <article class="member-card-face">
+                  <div class="member-card-hdr">
+                    <span>香蕉猴作社 · 社员证</span>
+                    <span class="card-no">${member.id}</span>
+                  </div>
+                  <div class="member-card-body">
+                    <div class="member-avatar-box">
+                      <img class="px-sprite" src="${avatarImg}" alt="${member.name} 的社员猴造型" draggable="false" />
+                    </div>
+                    <div>
+                      <h2 class="member-name-big">${member.name}</h2>
+                      <div class="member-joined-meta">入社日期：${member.joinedAt || '2026.12'}</div>
+                      <span class="px-pill">● 已认证社员</span>
+                      <div class="member-barcode" aria-hidden="true"></div>
+                    </div>
+                  </div>
+                </article>
+
+                <!-- BACK (Private view: vote summary & backup key) -->
+                <article class="member-card-face member-card-back">
+                  <div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--lcd-ink);padding-bottom:8px;margin-bottom:10px;padding-right:66px;">
+                      <strong style="font-size:15.5px;">社员证背面 · 投票统计</strong>
+                      <span style="font-family:var(--font-px);font-size:12px;">${member.id}</span>
+                    </div>
+                    <div style="font-size:13px;line-height:1.65;color:var(--lcd-ink-soft);min-height:76px;">
+                      ${
+                        voteEntries.length > 0
+                          ? voteEntries.slice(0, 4).map((v) => `<div>● 已投 1 蕉币 → <strong>${v.num} ${v.title}</strong></div>`).join('')
+                          : '<div>本期尚未投出蕉币。去品种馆逛逛，投给最打动你的作品吧。</div>'
+                      }
+                    </div>
+                  </div>
+                  <div style="border-top:2px dashed rgba(23,27,20,0.4);padding-top:10px;">
+                    <div style="font-size:11.5px;font-weight:800;color:var(--lcd-muted);">12 位备用恢复钥匙（仅本人妥善保存，勿分享）</div>
+                    <div style="font-family:var(--font-px);font-size:15px;font-weight:900;letter-spacing:0.08em;margin-top:2px;">${member.backupKey}</div>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: Wallet, Optional Contact Email & Transaction Records -->
+          <div>
+            <h3 class="wallet-title">蕉币钱包与社员信息</h3>
+            <div class="wallet-yellow-box">
+              <img class="wallet-coins-sprite px-sprite" src="assets/sprites/coins_stack.png" alt="蕉币" draggable="false" />
+              <div>
+                <div class="wallet-balance-num">${member.coins} 枚蕉币</div>
+                <div class="wallet-balance-sub">观众投票凭证 · 不可买卖（点赞不扣币）</div>
+              </div>
+            </div>
+
+            <div class="wallet-stats-row">
+              <span>已投出 <strong>${stats.votes}</strong> 枚</span>
+              <span aria-hidden="true">|</span>
+              <span>已提交 <strong>${stats.userWorks}</strong> 件</span>
+              <span aria-hidden="true">|</span>
+              <span>点赞 <strong>${stats.likes}</strong></span>
+            </div>
+
+            <div class="wallet-guide-box" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div>
+                <strong>联系邮箱（选填 · 仅审核与获奖通知用，绝不公开）</strong>
+                <span id="member-contact-display">${member.contact || '暂未填写，点击右侧补填（投稿时自动带入）'}</span>
+              </div>
+              <button type="button" class="px-btn px-btn-sm" id="btn-edit-contact">${member.contact ? '修改' : '补填'}</button>
+            </div>
+
+            <!-- Coin Vote / Gift / Exchange Ledger -->
+            <div class="px-card" style="padding:12px 14px;margin-top:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                <div class="vol-seg-switch">
+                  <button type="button" class="vol-seg-btn ${ledgerTab === 'votes' ? 'is-active' : ''}" data-ltab="votes">投票记录 (${voteEntries.length})</button>
+                  <button type="button" class="vol-seg-btn ${ledgerTab === 'ledger' ? 'is-active' : ''}" data-ltab="ledger">获取与流水 (${ledger.length})</button>
+                </div>
+                <small style="font-size:11.5px;color:var(--lcd-muted);font-weight:700;">赠币/交换暂未开放</small>
+              </div>
+              <div style="font-size:12.5px;line-height:1.65;color:var(--lcd-ink-soft);max-height:124px;overflow-y:auto;">
+                ${
+                  ledgerTab === 'votes'
+                    ? (voteEntries.length > 0
+                        ? voteEntries.map((v) => `<div style="padding:3px 0;border-bottom:1px dashed rgba(22,26,19,0.2);">● 投出 1 蕉币 → <strong>${v.num} ${v.title}</strong></div>`).join('')
+                        : '<div>暂无投票记录。在 O~banana 品种馆点开任意作品即可投币。</div>')
+                    : (ledger.length > 0
+                        ? ledger.map((tx) => `<div style="padding:3px 0;border-bottom:1px dashed rgba(22,26,19,0.2);display:flex;justify-content:space-between;gap:8px;"><span>${tx.label}</span><strong style="color:${tx.delta > 0 ? '#2D6A1E' : '#9B2C1B'};">${tx.delta > 0 ? '+' + tx.delta : tx.delta} 蕉币</strong></div>`).join('')
+                        : '<div>暂无流水记录。</div>')
+                }
+              </div>
+            </div>
+
+            <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:13px;font-weight:800;">
+              <button type="button" id="btn-show-key" style="border:0;background:none;padding:0;text-decoration:underline;font-weight:800;">查看备用钥匙</button>
+              <span aria-hidden="true">|</span>
+              <a href="login.html" style="color:var(--lcd-ink);text-decoration:underline;">切换账号</a>
+              <span aria-hidden="true">|</span>
+              <button type="button" id="btn-logout" style="border:0;background:none;padding:0;color:#9B2C1B;text-decoration:underline;font-weight:800;">退出登录</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Below Fold: MERGED SINGLE SUBMIT BUTTON ("提交作品" — ZERO duplicate buttons!) -->
+        <div class="px-divider-dither" style="margin-top:26px;"></div>
+        <section>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+            <h3 style="margin:0;font-size:18px;font-weight:900;">我的投稿记录（${userWorks.length} 件）</h3>
+            <a class="px-btn px-btn-yellow" href="submit.html" data-a-confirm>▶ 提交作品</a>
+          </div>
+          ${
+            userWorks.length > 0
+              ? `<div class="hall-works-grid">${userWorks.map((w) => `
+                  <article class="px-card work-card" onclick="window.location.href='author.html?receipt=${encodeURIComponent(w.receiptNo || w.id)}'">
+                    <div class="hd-photo-frame">
+                      <span class="hd-photo-tag">${w.receiptNo || w.num}</span>
+                      <span class="hd-photo-tag-right">${w.reviewStatus === 'approved' ? '✓ 已上展' : w.reviewStatus === 'revision' ? '待补件' : '待审核'}</span>
+                      <img class="hd-photo" src="${w.photo}" alt="${w.title}" />
+                    </div>
+                    <div class="work-card-foot">
+                      <div class="work-card-title">${w.title}</div>
+                      <div class="work-card-stats">
+                        <span>${w.awardEntry ? '展出并参赛' : '仅展出'}</span>
+                        <span>${w.reviewStatus === 'approved' ? '下载参展证明 →' : '查看回执进度 →'}</span>
+                      </div>
+                    </div>
+                  </article>`).join('')}</div>`
+              : `<div class="px-card" style="padding:18px 20px;font-size:13.5px;color:var(--lcd-ink-soft);font-weight:600;">
+                   你还没有提交过作品。点击右上角「提交作品」即可免费参展，还可自由选择是否同时参赛。
+                 </div>`
+          }
+        </section>
+      `;
+
+      const doFlip = () => {
+        flipped = !flipped;
+        document.getElementById('card-flipper')?.classList.toggle('is-flipped', flipped);
+        const btn = document.getElementById('btn-flip-icon');
+        if (btn) btn.title = flipped ? '翻回社员证正面' : '翻看社员证背面';
+      };
+      document.getElementById('btn-flip-icon')?.addEventListener('click', doFlip);
+      document.getElementById('btn-show-key')?.addEventListener('click', () => {
+        if (!flipped) doFlip();
+        window.BMCMotion.showToast('已翻至背面显示 12 位备用恢复钥匙');
+      });
+      root.querySelectorAll('[data-ltab]').forEach((b) => {
+        b.addEventListener('click', () => { ledgerTab = b.dataset.ltab; renderCardPage(); });
+      });
+      document.getElementById('btn-edit-contact')?.addEventListener('click', () => {
+        const next = window.prompt('请输入联系邮箱（选填，留空可清除；仅审核与获奖通知用，绝不公开）：', member.contact || '');
+        if (next === null) return;
+        const trimmed = next.trim();
+        if (trimmed && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+          window.BMCMotion.showToast('邮箱格式不正确，未保存修改');
+          return;
+        }
+        window.BMCStore.updateMemberContact(trimmed);
+        window.BMCMotion.showToast(trimmed ? '联系邮箱已更新保存！' : '已清除联系邮箱');
+        renderCardPage();
+      });
+      document.getElementById('btn-logout')?.addEventListener('click', () => {
+        window.BMCStore.logout();
+        flipped = false;
+        window.BMCMotion.showToast('已退出登录');
+        renderCardPage();
+      });
+    }
+
+    renderCardPage();
+  </script>
+</body>
+</html>

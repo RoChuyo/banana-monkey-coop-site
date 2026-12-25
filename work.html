@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>作品展签详情 — O~banana 品种馆 · 香蕉猴作社</title>
+  <link rel="icon" href="assets/logos/logo-gallery.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/console-c.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+</head>
+<body data-page="hall">
+
+  <div id="lcd-mount">
+    <div class="lcd-topbar">
+      <div class="lcd-topbar-left">
+        <a class="lcd-back-link" href="hall.html">◀ 返回品种馆</a>
+      </div>
+      <div class="lcd-topbar-center">
+        <h1 class="lcd-title" id="work-page-title">O~banana 作品展签详情</h1>
+      </div>
+      <div class="lcd-topbar-right">
+        <a class="px-btn px-btn-sm" href="author.html">📋 作者管理</a>
+      </div>
+    </div>
+
+    <div id="work-detail-root"></div>
+
+    <!-- HD Lightbox Modal (click photo to inspect full un-pixelated high-res!) -->
+    <div id="hd-lightbox" style="display:none;position:fixed;inset:0;z-index:9500;background:rgba(16,19,14,0.92);align-items:center;justify-content:center;padding:24px;" role="dialog" aria-modal="true" aria-label="高清原图放大预览">
+      <div style="position:relative;max-width:92vw;max-height:90vh;border:3px solid #FFD41F;background:#161A13;box-shadow:6px 6px 0 #000;">
+        <img id="hd-lightbox-img" class="hd-photo" src="" alt="" style="max-width:90vw;max-height:84vh;object-fit:contain;display:block;" />
+        <button type="button" id="hd-lightbox-close" class="px-btn px-btn-yellow px-btn-sm" style="position:absolute;top:12px;right:12px;">✕ 关闭放大</button>
+      </div>
+    </div>
+
+    <div class="scheme-c-end-banner">
+      ▼ 已浏览至作品详情最底端，下方即出现掌机实体按键底座 ▼
+    </div>
+  </div>
+
+  <script src="js/spring.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/console-c.js"></script>
+  <script src="js/cert.js"></script>
+  <script>
+    window.BMCConsole.init({ active: 'hall', isHome: false });
+
+    const params = new URLSearchParams(window.location.search);
+    const workId = params.get('id') || 'v1-02';
+    const root = document.getElementById('work-detail-root');
+    const lightbox = document.getElementById('hd-lightbox');
+    const lightboxImg = document.getElementById('hd-lightbox-img');
+
+    document.getElementById('hd-lightbox-close')?.addEventListener('click', () => { lightbox.style.display = 'none'; });
+    lightbox?.addEventListener('click', (e) => { if (e.target === lightbox) lightbox.style.display = 'none'; });
+
+    function renderDetail() {
+      const allVol1 = window.BMCStore.getAllWorks(1);
+      const allVol0 = window.BMCStore.getAllWorks(0);
+      const allWorks = [...allVol1, ...allVol0];
+      const work = window.BMCStore.getWorkById(workId) || allWorks[0];
+      const member = window.BMCStore.getMember();
+      const idx = allWorks.findIndex((w) => w.id === work.id);
+      const prevWork = idx > 0 ? allWorks[idx - 1] : allWorks[allWorks.length - 1];
+      const nextWork = idx >= 0 && idx < allWorks.length - 1 ? allWorks[idx + 1] : allWorks[0];
+
+      document.title = `${work.num} ${work.title} — O~banana 品种馆 · 香蕉猴作社`;
+      document.getElementById('work-page-title').textContent = `SPECIMEN ${work.num} · 作品详情`;
+
+      const voteLabel = member
+        ? (work.voted ? '✓ 你已投出 1 枚蕉币' : `● 投 1 蕉币投票（余 ${member.coins}）`)
+        : '● 投 1 蕉币（需先领社员证）';
+
+      root.innerHTML = `
+        <article class="px-card" style="padding:clamp(16px,2vw,26px);margin-bottom:22px;">
+          <div style="display:grid;grid-template-columns:minmax(280px, 56%) 1fr;gap:clamp(18px,2.4vw,30px);align-items:start;" class="work-detail-grid">
+            <div>
+              <div class="hd-photo-frame" id="btn-open-lightbox" style="cursor:zoom-in;" title="点击放大查看 100% 高清原图">
+                <span class="hd-photo-tag">${work.isSample ? '示例作品 · 点击放大 🔍' : '高清原图 · 点击放大 🔍'}</span>
+                <span class="hd-photo-tag-right is-viewing">${work.tag}</span>
+                <img class="hd-photo" id="detail-main-photo" src="${work.photo}" alt="${work.title}" style="aspect-ratio:4/3;object-fit:contain;background:#171A15;" />
+              </div>
+              ${(work.photos && work.photos.length > 1)
+                ? `<div class="work-multi-thumbs" id="detail-multi-thumbs">
+                     ${work.photos.map((src, i) => `<button type="button" class="work-thumb-btn ${i === 0 ? 'is-active' : ''}" data-src="${src}"><img class="hd-photo" src="${src}" alt="作品图 ${i + 1}" /></button>`).join('')}
+                   </div>`
+                : ''}
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12.5px;font-weight:800;color:var(--lcd-ink-soft);flex-wrap:wrap;gap:8px;">
+                <span>第 ${work.vol} 期 · ${work.vol === 1 ? '「O design」征集展厅' : '「香蕉大赛」创社归档'}</span>
+                <span>著作权归作者「${work.author}」所有</span>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                <span class="px-pill px-pill-dark">VARIETY ${work.num}</span>
+                <img class="px-sprite" src="assets/sprites/monkey_peek_hall.png" alt="香蕉猴" style="height:64px;" />
+              </div>
+
+              <h2 style="margin:0;font-size:clamp(22px,2.3vw,32px);font-weight:900;line-height:1.2;">${work.title}</h2>
+
+              <div class="px-card" style="padding:12px 14px;background:#EAE8DF;font-size:13.5px;line-height:1.7;font-weight:700;">
+                <div>署名：<strong>${work.author}</strong></div>
+                <div>材质媒介：${work.material}</div>
+                ${work.themeNote ? `<div>赛题理解：${work.themeNote}</div>` : ''}
+                <div>参评状态：${work.awardEntry ? '★ 展出并参赛（自动参评金/黑/纸香蕉）' : '仅于品种馆展出'}</div>
+              </div>
+
+              <div style="font-size:14.5px;line-height:1.78;color:var(--lcd-ink);font-family:var(--font-body);font-weight:500;">
+                <strong style="font-family:var(--font-ui);display:block;margin-bottom:4px;">品种故事 / 创作说明：</strong>
+                ${work.story}
+              </div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px;">
+                <button type="button" class="px-btn ${work.liked ? 'px-btn-dark' : ''}" id="btn-detail-like">
+                  ${work.liked ? '🍌 已点赞（可撤销）' : '🍌 扔香蕉点赞'} · ${work.displayLikes}
+                </button>
+                <button type="button" class="px-btn px-btn-yellow" id="btn-detail-vote">
+                  ${voteLabel}
+                </button>
+              </div>
+
+              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">
+                <button type="button" class="px-btn px-btn-sm" id="btn-invite-friend">📣 复制展签链接</button>
+                ${(work.isSample || work.reviewStatus === 'approved')
+                  ? '<button type="button" class="px-btn px-btn-sm" id="btn-dl-cert">📜 下载参展证明 (PNG)</button>'
+                  : '<button type="button" class="px-btn px-btn-sm" id="btn-dl-receipt">📄 保存投稿回执 (PNG)</button>'}
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Prev / Next Specimen Navigation -->
+        <div class="hall-issue-row">
+          <a class="px-card hall-issue-card" href="work.html?id=${encodeURIComponent(prevWork.id)}">
+            <strong>← 上一个品种：${prevWork.num} ${prevWork.title}</strong>
+            <span>作者：${prevWork.author} · ♥ ${prevWork.displayLikes} · ● ${prevWork.displayCoins} 蕉币</span>
+          </a>
+          <a class="px-card hall-issue-card" href="work.html?id=${encodeURIComponent(nextWork.id)}">
+            <strong>下一个品种：${nextWork.num} ${nextWork.title} →</strong>
+            <span>作者：${nextWork.author} · ♥ ${nextWork.displayLikes} · ● ${nextWork.displayCoins} 蕉币</span>
+          </a>
+        </div>
+      `;
+
+      document.getElementById('btn-open-lightbox')?.addEventListener('click', () => {
+        const curSrc = document.getElementById('detail-main-photo')?.src || work.photo;
+        lightboxImg.src = curSrc;
+        lightboxImg.alt = work.title;
+        lightbox.style.display = 'flex';
+      });
+      document.querySelectorAll('#detail-multi-thumbs .work-thumb-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.getElementById('detail-main-photo').src = btn.dataset.src;
+          document.querySelectorAll('#detail-multi-thumbs .work-thumb-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+        });
+      });
+      document.getElementById('btn-dl-cert')?.addEventListener('click', () => {
+        window.BMCCert?.downloadExhibitCert(work);
+      });
+      document.getElementById('btn-dl-receipt')?.addEventListener('click', () => {
+        window.BMCCert?.downloadReceipt(work);
+      });
+
+      document.getElementById('btn-detail-like')?.addEventListener('click', (e) => {
+        const liked = window.BMCStore.toggleLike(work.id);
+        window.BMCMotion.throwBananaLike(e.currentTarget, document.getElementById('btn-open-lightbox'), !liked);
+        window.BMCMotion.showToast(liked ? `扔出一根香蕉点赞「${work.title}」！（不计票、不扣币）` : '已撤销点赞');
+        renderDetail();
+      });
+
+      document.getElementById('btn-detail-vote')?.addEventListener('click', (e) => {
+        const btn = e.currentTarget;
+        const m = window.BMCStore.getMember();
+        if (!m) {
+          const ret = `work.html?id=${encodeURIComponent(work.id)}`;
+          window.BMCMotion.showToast('投票需要社员证：正在前往登录，登录后自动返回当前作品！');
+          setTimeout(() => { window.location.href = `login.html?return=${encodeURIComponent(ret)}`; }, 800);
+          return;
+        }
+        const res = window.BMCStore.castVote(work.id);
+        if (!res.ok) {
+          const msgs = {
+            ALREADY_VOTED: '你已经给这件作品投过 1 枚蕉币啦！',
+            SELF_VOTE: '不能给自己的作品投蕉币哦',
+            NO_COINS: '你的蕉币余额不足（剩余 0 枚）',
+          };
+          window.BMCMotion.showToast(msgs[res.reason] || '暂时无法投票');
+          return;
+        }
+        const slotTarget = document.getElementById('hw-slot-btn');
+        window.BMCMotion.launchCoinArc(slotTarget, btn, () => {
+          window.BMCMotion.burstPixelConfetti(btn.getBoundingClientRect().left + btn.offsetWidth * 0.5, btn.getBoundingClientRect().top + 10, 22);
+          window.BMCMotion.showToast(`投币成功！「${work.title}」+1 蕉币（剩余 ${res.coinsLeft} 枚）`);
+          renderDetail();
+        });
+      });
+
+      document.getElementById('btn-invite-friend')?.addEventListener('click', async () => {
+        const shareUrl = window.location.href;
+        try { await navigator.clipboard.writeText(shareUrl); } catch {}
+        window.BMCMotion.showToast('展签分享链接已复制！朋友点进来入社即可为你投 1 枚蕉币');
+      });
+    }
+
+    renderDetail();
+  </script>
+  <style>
+    @media (max-width: 860px) { .work-detail-grid { grid-template-columns: 1fr !important; } }
+  </style>
+</body>
+</html>

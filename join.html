@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>领取社员证 · 加入香蕉猴作社</title>
+  <link rel="icon" href="assets/logos/logo-main.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/console-c.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+</head>
+<body data-page="join">
+
+  <div id="lcd-mount">
+    <div class="lcd-topbar">
+      <div class="lcd-topbar-left">
+        <a class="lcd-back-link" href="index.html">◀ 返回首页</a>
+      </div>
+      <div class="lcd-topbar-center">
+        <h1 class="lcd-title">加入香蕉猴作社 · 领取社员证</h1>
+      </div>
+      <div class="lcd-topbar-right">
+        <a class="px-btn px-btn-sm" href="login.html">已有社员证登录</a>
+      </div>
+    </div>
+
+    <div class="px-card auth-panel" id="join-form-box">
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:18px;padding-bottom:14px;border-bottom:2px solid var(--lcd-ink);">
+        <img class="px-sprite" src="assets/sprites/coins_stack.png" alt="送3枚蕉币" style="height:64px;" />
+        <div>
+          <strong style="font-size:18.5px;">免费领取社员证，立获 3 枚蕉币（用于给喜欢的作品投票）</strong>
+          <div style="font-size:13px;color:var(--lcd-ink-soft);margin-top:3px;font-weight:600;">
+            游客可直接逛展馆和点赞；领证后可投蕉币，投稿时自动带入署名与邮箱。
+          </div>
+        </div>
+      </div>
+
+      <form id="join-form" novalidate>
+        <div class="form-field-row">
+          <div class="form-field">
+            <label for="j-name">01 你的社员猴名 *</label>
+            <input class="px-input" id="j-name" type="text" placeholder="例如：芭娜娜 / 野蕉 08" required />
+          </div>
+          <div class="form-field">
+            <label for="j-pass">02 设置登录口令 *</label>
+            <input class="px-input" id="j-pass" type="password" placeholder="至少 4 位字符" required />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="j-contact">03 联系邮箱（选填）</label>
+          <input class="px-input" id="j-contact" type="email" placeholder="例如：name@example.com（可跳过，登录后可随时补填或修改）" />
+          <div style="font-size:12px;color:var(--lcd-muted);margin-top:4px;font-weight:600;">
+            投稿时会自动带入此邮箱；邮箱绝不会显示在展签、公开证书和分享页上。
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>04 选择你的社员猴造型</label>
+          <div class="pose-picker-grid" id="pose-picker">
+            <button type="button" class="pose-btn is-active" data-pose="cheer"><img class="px-sprite" src="assets/sprites/cert_monkey.png" alt="欢呼"><span>举蕉欢呼</span></button>
+            <button type="button" class="pose-btn" data-pose="dance"><img class="px-sprite" src="assets/home3/home_monkey.png" alt="跳舞"><span>摇摆跳舞</span></button>
+            <button type="button" class="pose-btn" data-pose="wave"><img class="px-sprite" src="assets/sprites/monkey_timeline.png" alt="招手"><span>站台招手</span></button>
+            <button type="button" class="pose-btn" data-pose="proud"><img class="px-sprite" src="assets/sprites/monkey_peek_hall.png" alt="探头"><span>暗中观察</span></button>
+            <button type="button" class="pose-btn" data-pose="think"><img class="px-sprite" src="assets/sprites/monkey_avatar.png" alt="证件照"><span>标准头像</span></button>
+            <button type="button" class="pose-btn" data-pose="banana"><img class="px-sprite" src="assets/game2/game_monkey.png" alt="跳跃"><span>飞跃接蕉</span></button>
+          </div>
+        </div>
+
+        <div style="margin:14px 0 18px;">
+          <label class="px-check-label">
+            <input type="checkbox" id="j-agree" />
+            <span>我已阅读并同意 <a href="legal.html" style="color:var(--lcd-ink);">《香蕉猴作社社区条款与隐私说明》</a></span>
+          </label>
+        </div>
+
+        <button type="submit" class="px-btn px-btn-yellow px-btn-lg" data-a-confirm style="width:100%;">
+          ▶ 印制社员证并领取 3 枚蕉币
+        </button>
+      </form>
+    </div>
+
+    <div class="scheme-c-end-banner">
+      ▼ 已浏览至入社登记最底端，下方即出现掌机实体按键底座 ▼
+    </div>
+  </div>
+
+  <script src="js/spring.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/console-c.js"></script>
+  <script>
+    window.BMCConsole.init({ active: 'join', isHome: false });
+    const params = new URLSearchParams(window.location.search);
+    const returnUrl = params.get('return') || 'card.html';
+
+    let pickedPose = 'cheer';
+    ['j-name', 'j-pass', 'j-contact'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('input', () => window.BMCConsole.setFormDirty(true));
+    });
+
+    document.querySelectorAll('.pose-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        pickedPose = btn.dataset.pose;
+        document.querySelectorAll('.pose-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+      });
+    });
+
+    document.getElementById('join-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('j-name').value.trim();
+      const pass = document.getElementById('j-pass').value;
+      const contact = document.getElementById('j-contact').value.trim();
+      const agree = document.getElementById('j-agree').checked;
+      if (!name || pass.length < 4) {
+        window.BMCMotion.showToast('请输入社员猴名和至少 4 位登录口令');
+        return;
+      }
+      if (contact && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) {
+        window.BMCMotion.showToast('联系邮箱格式有误（如需跳过可留空）');
+        document.getElementById('j-contact').focus();
+        return;
+      }
+      if (!agree) {
+        window.BMCMotion.showToast('请先阅读并勾选社区条款与隐私说明');
+        return;
+      }
+      const m = window.BMCStore.joinMember({ name, password: pass, contact, pose: pickedPose });
+      window.BMCConsole.setFormDirty(false);
+      window.BMCMotion.burstPixelConfetti(window.innerWidth * 0.5, 220, 28);
+      window.BMCMotion.showToast(`欢迎入社，${m.name}（${m.id}）！3 枚蕉币已存入顶部 SLOT`);
+      setTimeout(() => { window.location.href = returnUrl; }, 700);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>提交作品 · 仅展出或同时参赛 — 香蕉猴作社</title>
+  <link rel="icon" href="assets/logos/logo-award.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/console-c.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+</head>
+<body data-page="submit">
+
+  <div id="lcd-mount">
+    <!-- Clean Top Bar (NO duplicate tabs!) -->
+    <div class="lcd-topbar">
+      <div class="lcd-topbar-left">
+        <a class="lcd-back-link" href="index.html">◀ 返回首页</a>
+      </div>
+      <div class="lcd-topbar-center">
+        <h1 class="lcd-title">提交作品</h1>
+        <div class="lcd-subtitle">永久免费 · 不限专业与题材，不必画香蕉 · 仅展出即可，想参赛再勾选</div>
+      </div>
+      <div class="lcd-topbar-right">
+        <a class="px-btn px-btn-sm" href="author.html">🔍 查回执/进度</a>
+      </div>
+    </div>
+
+    <!-- Optional Member Notice -->
+    <div class="px-card is-yellow" id="member-gate" style="display:none;justify-content:space-between;align-items:center;gap:14px;padding:12px 16px;margin-bottom:18px;flex-wrap:wrap;">
+      <span style="font-size:13.5px;font-weight:800;">尚未登录社员证：提交时将按你的署名自动建档，也可先领取社员证（免费送 3 枚蕉币）</span>
+      <div style="display:flex;gap:10px;">
+        <button type="button" class="px-btn px-btn-sm px-btn-dark" id="btn-quick-demo-member">演示快速登录</button>
+        <a class="px-btn px-btn-sm" href="join.html">领取社员证</a>
+      </div>
+    </div>
+
+    <!-- UNIFIED SINGLE SUBMISSION FORM (No dual tabs, default Exhibit ONLY!) -->
+    <div class="submit-workspace" id="form-workspace">
+      <!-- LEFT: 1–5 Real HD Photos Uploader with Drag-and-Drop Reorder & Cover Picker -->
+      <div class="upload-frame-wrap">
+        <div class="upload-dropzone" id="upload-dropzone">
+          <div class="upload-drop-inner" id="upload-preview-frame" style="position:relative;">
+            <span class="hd-photo-tag" id="upload-count-badge">作品图片 · 0 / 5 张（第 1 张为封面）</span>
+            <img class="upload-preview-img hd-photo" id="upload-preview-img" src="" alt="作品高清封面预览" hidden />
+            <label for="work-file" class="upload-empty-box" id="upload-empty-prompt">
+              <img class="px-sprite" src="assets/sprites/monkey_peek_hall.png" alt="" style="height:64px;margin-bottom:6px;" draggable="false" />
+              <strong>点击或拖入 1–5 张高清作品图片</strong>
+              <span>支持 JPG / PNG / WebP（单张 ≤ 10MB）· 拖动缩略图排序，第 1 张为封面</span>
+            </label>
+          </div>
+
+          <div class="upload-bar">
+            <span class="upload-filename" id="upload-filename">尚未上传图片（至少 1 张，最多 5 张）</span>
+            <label for="work-file" class="px-btn px-btn-sm px-btn-yellow" style="flex-shrink:0;">＋ 选择图片</label>
+            <input type="file" id="work-file" accept="image/*" multiple style="display:none;" />
+            <input type="file" id="work-file-retry" accept="image/*" style="display:none;" />
+          </div>
+
+          <!-- Per-image upload error & single-slot retry container -->
+          <div id="upload-error-box" class="upload-error-box" hidden></div>
+
+          <!-- Draggable 1–5 Thumbnail Tray -->
+          <div class="upload-thumb-tray" id="upload-thumb-tray"></div>
+        </div>
+
+        <div class="upload-demo-helper">
+          <span>仅体验界面？</span>
+          <button type="button" class="px-btn px-btn-sm" id="btn-fill-demo-photos">🧪 填入演示测试图（不替代真实投稿）</button>
+        </div>
+      </div>
+
+      <!-- RIGHT: Clear Single Form (Default = Exhibit ONLY; Optional Award Checkbox Unchecked!) -->
+      <form id="work-form" novalidate>
+        <div class="form-field">
+          <label for="f-title">01 作品名称 *</label>
+          <input class="px-input" id="f-title" type="text" placeholder="给你的作品起个名字（建筑、平面、摄影、手工、产品皆可）" required />
+        </div>
+
+        <div class="form-field">
+          <label for="f-story">02 创作说明 *</label>
+          <textarea class="px-textarea" id="f-story" placeholder="简单介绍这件作品的想法、过程或背后的故事……" required></textarea>
+        </div>
+
+        <div class="form-field">
+          <label for="f-material">03 材质 / 媒介（选填）</label>
+          <input class="px-input" id="f-material" type="text" placeholder="例如：建筑模型 / 胶片摄影 / 丝网印刷 / 手工陶瓷 / 纸板原型" />
+        </div>
+
+        <div class="form-field-row">
+          <div class="form-field">
+            <label for="f-author">04 公开署名 *</label>
+            <input class="px-input" id="f-author" type="text" placeholder="展示在展签上的署名或猴名" required />
+          </div>
+          <div class="form-field">
+            <label for="f-email">05 联系邮箱 *</label>
+            <input class="px-input" id="f-email" type="email" placeholder="name@example.com" required />
+            <div id="f-email-hint" style="font-size:11.5px;color:var(--lcd-muted);margin-top:4px;font-weight:600;">仅用于审核进度、补件与获奖联系，绝不公开在展签与证书上。</div>
+          </div>
+        </div>
+
+        <!-- SINGLE OPTIONAL AWARD CHECKBOX (Default UNCHECKED! Never wipes inputs on toggle!) -->
+        <div class="award-opt-box" id="award-entry-wrap">
+          <div style="font-size:12.5px;font-weight:800;color:var(--lcd-ink-soft);margin-bottom:8px;">
+            默认提交即参加 O~banana 品种馆展出（免费）。仅展出即可；想参赛，请勾选下方选项：
+          </div>
+          <label class="px-check-label">
+            <input type="checkbox" id="f-agree-award" />
+            <span><strong>同时参加本期比赛（第一届「O design」，报名一次三奖同评）</strong></span>
+          </label>
+          <div id="contest-closed-note" hidden style="margin-top:8px;font-size:12.5px;color:#9B2C1B;font-weight:700;"></div>
+
+          <!-- Revealed dynamically ONLY when competition checkbox is checked -->
+          <div id="theme-note-box" hidden style="margin-top:12px;padding-top:10px;border-top:2px dashed rgba(22,26,19,0.35);">
+            <label for="f-theme-note" style="display:block;font-family:var(--font-px-cjk);font-size:13.5px;font-weight:700;margin-bottom:5px;">
+              对本期赛题「O design」的一句话理解 *
+            </label>
+            <input class="px-input" id="f-theme-note" type="text" maxlength="100" placeholder="写一句你的作品如何回应「O」（如：未闭合的焊口就是呼吸的 O）" />
+          </div>
+        </div>
+
+        <!-- MANDATORY STATEMENT & AUTHORIZATION (SEPARATE, UNCHECKED BY DEFAULT!) -->
+        <div class="disclaimer-box">
+          <div class="disclaimer-title">作品声明与展出授权（必选）</div>
+          <label class="px-check-label" style="align-items:flex-start;">
+            <input type="checkbox" id="f-agree-disclaimer" required style="margin-top:2px;" />
+            <span style="font-family:var(--font-body);font-size:12.5px;line-height:1.65;font-weight:600;">
+              我确认有权提交并公开展示以上作品，已取得共同作者及相关素材的必要许可。我同意品种馆按本期说明展示作品和署名。参赛不保证获奖。如需更正或撤展，可凭回执联系主办方。
+            </span>
+          </label>
+        </div>
+
+        <div id="form-submit-error" class="form-error-banner" hidden role="alert"></div>
+
+        <button type="submit" class="px-btn px-btn-yellow px-btn-lg" id="btn-work-submit" data-a-confirm style="width:100%;">
+          ▶ 提交展出
+        </button>
+      </form>
+    </div>
+
+    <!-- Post-Submit Area: SUBMISSION RECEIPT (Explicitly NOT Exhibition Certificate until approved!) -->
+    <div id="result-cert-area" style="display:none;"></div>
+
+    <div class="scheme-c-end-banner">
+      ▼ 已浏览至提交作品页最底端，下方即出现掌机实体按键底座 ▼
+    </div>
+  </div>
+
+  <script src="js/spring.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/console-c.js"></script>
+  <script src="js/cert.js"></script>
+  <script src="js/work-form.js"></script>
+  <script>
+    window.initWorkForm();
+  </script>
+</body>
+</html>

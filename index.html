@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>香蕉猴作社 · 创意，不分品种</title>
+  <link rel="icon" href="assets/logos/logo-main.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/console-c.css" />
+  <link rel="stylesheet" href="css/home.css" />
+</head>
+<body class="page-home" data-page="home">
+
+  <!-- V18 8K-Supersampled Full-Viewport Playdate Console Mount -->
+  <div id="lcd-mount">
+    <div class="home-lcd-stage">
+      <!-- Spotless V18 Greenhouse Base -->
+      <img class="home-scene-base" src="assets/home3/home_lcd_base.jpg" alt="香蕉猴作社像素温室大棚" draggable="false" />
+
+      <!-- First-Visit Instant Clarity Tags (Placed cleanly in open upper-left & upper-right sky — ZERO occlusion!) -->
+      <div class="home-sky-note home-sky-left" aria-label="平台简介">
+        <strong>创意，不分品种</strong>
+        <span>人人都能展出作品的开放创意平台 · 不必画香蕉</span>
+      </div>
+      <div class="home-sky-note home-sky-right" aria-label="参展与参赛说明">
+        <strong>免费展出 · 自选参赛</strong>
+        <span>把作品放进品种馆，想参赛勾一下就好</span>
+      </div>
+
+      <!-- Clickable Top Banner: ▶ 香蕉不只一种 -> Launches 100% Fullscreen Pixel Game -->
+      <button type="button" class="home-game-trigger" id="btn-open-game"
+              title="点击进入全屏像素游戏 · 收集 6 种香蕉图鉴"
+              aria-label="进入全屏像素游戏：香蕉不只一种"></button>
+
+      <!-- Clickable Award Call Ribbon: 第一届「O design」作品征集中 -->
+      <a class="home-award-ribbon" href="award.html"
+         title="查看第一届「O design」赛题、截稿日期与评选标准"
+         aria-label="第一届 O design 作品征集中"></a>
+
+      <!-- Left Archway Portal: O~banana 品种馆 (Exact hitbox = highlight + Multi-discipline HD Fan Preview!) -->
+      <a class="home-portal home-portal-left" id="portal-hall" href="hall.html"
+         title="逛品种馆 · 看大家的作品（建筑、平面、摄影、手作、产品等）"
+         aria-label="逛品种馆 · 看大家的作品">
+        <img class="home-portal-lit" src="assets/home3/home_left_arch_yellow.jpg" alt="" draggable="false" />
+        <span class="home-portal-badge">发现不同的创意</span>
+        <!-- Multi-discipline HD peek cards nestled cleanly inside dark arch; fan out with spring physics on hover! -->
+        <div class="home-door-fan" aria-hidden="true">
+          <img class="hd-photo fan-c1" src="assets/photos/04_poster.jpg" alt="" draggable="false" />
+          <img class="hd-photo fan-c2" src="assets/photos/01_chair.jpg" alt="" draggable="false" />
+          <img class="hd-photo fan-c3" src="assets/photos/02_lamp.jpg" alt="" draggable="false" />
+        </div>
+        <span class="home-door-cta">▶ 逛展馆</span>
+      </a>
+
+      <!-- Right Archway Portal: 本期竞赛与投稿 (Exact hitbox = highlight + Current Contest Mini-Poster!) -->
+      <a class="home-portal home-portal-right is-lit" id="portal-award" href="award.html"
+         title="进入本期竞赛「O design」，查看规则与免费提交作品"
+         aria-label="本期竞赛与投稿参赛">
+        <img class="home-portal-lit" src="assets/home3/home_right_arch_yellow.jpg" alt="" draggable="false" />
+        <div class="home-door-poster" aria-hidden="true">
+          <span class="poster-kicker">VOL.01 · 征集中</span>
+          <strong>O design</strong>
+          <small>截稿 2027.02.28</small>
+          <small>建筑/平面/摄影/手作皆可</small>
+        </div>
+        <span class="home-door-cta is-yellow">▶ 投稿 / 参赛</span>
+      </a>
+
+      <!-- Center Interactive Dancing Pixel Bauhaus Monkey (2-Frame Spotless Spring Groove!) -->
+      <div class="home-monkey-shadow" id="home-monkey-shadow" aria-hidden="true"></div>
+      <button type="button" class="home-monkey-btn" id="home-monkey-btn"
+              title="点击香蕉猴，看它跳段舞 ♪"
+              aria-label="点击香蕉猴开始跳舞">
+        <img class="home-monkey-img px-sprite is-shown" id="home-monkey-a" src="assets/home3/home_monkey.png" alt="香蕉猴" draggable="false" />
+        <img class="home-monkey-img px-sprite" id="home-monkey-b" src="assets/home3/home_monkey_b.png" alt="" aria-hidden="true" draggable="false" />
+      </button>
+      <button type="button" class="home-dance-hit" id="home-dance-hit" aria-label="点我跳舞"></button>
+    </div>
+
+    <!-- Mobile Portrait Touch-First Entry Cards (Visible ONLY <= 680px so touch users never depend on hover!) -->
+    <section class="home-mobile-cards" aria-label="快速入口">
+      <div class="px-card" style="padding:12px 14px;background:var(--lcd-card);">
+        <strong style="font-family:var(--font-px-cjk);font-size:15px;">创意，不分品种 · 开放创意平台</strong>
+        <p style="margin:4px 0 0;font-size:12.5px;color:var(--lcd-ink-soft);line-height:1.55;">
+          建筑、平面、摄影、绘画、手工、产品皆可免费展出，不必画香蕉。想参赛，提交时勾一下就好。
+        </p>
+      </div>
+      <div class="home-mobile-grid">
+        <a class="px-card home-mob-entry" href="hall.html">
+          <div class="home-mob-thumbs">
+            <img class="hd-photo" src="assets/photos/01_chair.jpg" alt="" />
+            <img class="hd-photo" src="assets/photos/04_poster.jpg" alt="" />
+          </div>
+          <strong>逛品种馆 · 看大家的作品</strong>
+          <span>发现不同媒介的创意</span>
+        </a>
+        <a class="px-card is-yellow home-mob-entry" href="award.html">
+          <div class="home-mob-poster">VOL.01「O design」<br/>征集中 · 免费提交</div>
+          <strong>本期竞赛 · 投稿 / 参赛</strong>
+          <span>截稿 2027.02.28 (暂定)</span>
+        </a>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <a class="px-btn px-btn-yellow" href="submit.html">▶ 免费提交作品</a>
+        <button type="button" class="px-btn" id="btn-mobile-game">🍌 像素接香蕉游戏</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 100% FULLSCREEN ALL-PIXEL GREENHOUSE GAME (ZERO Yellow Shell! 100% Faithful to V7) -->
+  <div class="px-game-overlay" id="px-game-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-label="全屏像素游戏：香蕉不只一种">
+    <div class="px-game-stage" id="px-game-stage">
+      <img class="px-game-bg px-sprite" src="assets/game2/game_world_bg.png" alt="全屏像素香蕉温室大棚" draggable="false" />
+
+      <div class="px-game-hud">
+        <button type="button" class="px-hud-box" id="btn-game-dex" title="点击展开 6 种野生香蕉图鉴（重复收集不增加种类与蕉币）">
+          <span>图鉴 <span id="game-dex-count">2/6</span></span>
+          <span class="px-dex-slots" id="game-dex-slots"></span>
+        </button>
+        <a class="px-hud-box" id="btn-game-card" href="card.html" title="查看我的社员证与蕉币">
+          <span class="px-coin-dot" aria-hidden="true"></span>
+          <span id="game-coin-label">社员证 · 3蕉币</span>
+        </a>
+        <button type="button" class="px-hud-box px-hud-exit" id="btn-exit-game" title="返回掌机首页 (Esc / B)">
+          <span class="x-mark">✕</span>
+          <span>退出全屏</span>
+        </button>
+      </div>
+
+      <div class="px-dex-drawer" id="px-dex-drawer">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2.5px solid #161A13;padding-bottom:6px;">
+          <strong style="font-size:14px;">🍌 香蕉不只一种 · 趣味图鉴（纯娱乐，不影响蕉币）</strong>
+          <button type="button" style="border:2px solid #161A13;background:#FFD41F;font-weight:900;padding:2px 7px;" onclick="document.getElementById('px-dex-drawer').classList.remove('is-open')">✕</button>
+        </div>
+        <div class="px-dex-list" id="px-dex-list"></div>
+      </div>
+
+      <a class="px-game-ribbon-hot" href="award.html" title="第一届「O design」竞赛规则与截稿时间"></a>
+      <a class="px-game-building-hot px-game-building-left" href="hall.html" title="逛品种馆 · 看大家的作品"></a>
+      <a class="px-game-building-hot px-game-building-right" href="award.html" title="进入本期竞赛 · 第一届 O design"></a>
+
+      <div id="px-bananas-layer"></div>
+      <div class="px-catch-bubble" id="px-catch-bubble">+1 短胖红皮蕉!</div>
+
+      <div class="px-monkey-shadow" id="px-monkey-shadow"></div>
+      <div class="px-game-monkey" id="px-game-monkey">
+        <img class="px-sprite" src="assets/game2/game_monkey.png" alt="接香蕉的小猴" draggable="false" />
+      </div>
+
+      <a class="px-game-bot-btn px-bot-hall"   href="hall.html"          title="逛品种馆 →" aria-label="逛品种馆"></a>
+      <a class="px-game-bot-btn px-bot-reg"    href="submit.html"        title="提交作品（仅展出）" aria-label="提交作品"></a>
+      <a class="px-game-bot-btn px-bot-submit" href="submit.html"        title="提交作品参赛 →" aria-label="提交作品参赛"></a>
+      <a class="px-game-bot-btn px-bot-rules"  href="award.html#rules"   title="看竞赛规则" aria-label="看竞赛规则"></a>
+    </div>
+  </div>
+
+  <script src="js/spring.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/console-c.js"></script>
+  <script src="js/home-game.js"></script>
+</body>
+</html>

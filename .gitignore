@@ -1,0 +1,33 @@
+# Secrets & local environment files (NEVER commit!)
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.secret
+secrets.json
+secrets.yaml
+secrets.yml
+*credentials*
+
+# Local deployment / platform caches
+.vercel/
+.wrangler/
+
+# OS & editor junk
+.DS_Store
+**/.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Meeting notes & private handoff docs (Rule #5)
+*会议记录*
+*会议纪要*
+*meeting-notes*
+*meeting_notes*
+*交接文档*
+
+# Temporary build / packaging archives
+*.zip
+*.tar.gz

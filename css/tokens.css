@@ -1,0 +1,105 @@
+/* ==========================================================================
+   BANANA MONKEY CO-OP · V17 8K Hardware + Stronger Retro Pixel-OS Tokens
+   ========================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=DotGothic16&family=Silkscreen:wght@400;700&display=swap');
+
+:root {
+  /* V17 Sunny VDI-24 Bead-Blasted Matte ABS Hardware Palette */
+  --abs-yellow: #F4CC22;
+  --abs-yellow-deep: #DFB515;
+  --stone-deck: #E2DFCF;
+  --bezel-dark: #252722;
+
+  /* Calm Low-Saturation Warm Gray-Cream Ink Screen + Deep Ink Text */
+  --lcd-bg: #E4E2D8;
+  --lcd-surface: #EAE8DF;
+  --lcd-card: #F2F0E8;
+  --lcd-card-alt: #DBD9CE;
+  --lcd-inset: #D2CFC4;
+  --lcd-ink: #171A15;
+  --lcd-ink-soft: #383D34;
+  --lcd-muted: #5A6054;
+
+  /* Selective Accent: Pure Luminous Banana Yellow */
+  --banana: #FFD41F;
+  --banana-hi: #FFE662;
+  --banana-deep: #DFAA00;
+
+  /* Stronger Retro Pixel-OS Typography (Authentic 16px Pixel CJK + 8-Bit Latin!) */
+  --font-px: 'Silkscreen', 'DotGothic16', ui-monospace, Menlo, monospace;
+  --font-px-cjk: 'DotGothic16', 'Silkscreen', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', monospace;
+  --font-ui: 'DotGothic16', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-body: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+
+  /* Non-Linear Spring Physics Curves (ZERO linear!) */
+  --ease-spring: cubic-bezier(0.22, 1.38, 0.36, 1);
+  --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Normal Desktop-Sized Crisp 1-Bit Pixel Cursors (18×20px) */
+  --cursor-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='20' viewBox='0 0 18 20' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h2v1h2v2h2v2h2v2h2v2h2v2h2v2H9v4H7v1H5v-4H3v-2H1v-2H0z' fill='%23FFFFFF'/%3E%3Cpath d='M1 1h1v1h2v2h2v2h2v2h2v2h2v2H8v4H6v-4H4v-2H2v-2H1z' fill='%23161A13'/%3E%3C/svg%3E") 1 1, default;
+  --cursor-hand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='22' viewBox='0 0 20 22' shape-rendering='crispEdges'%3E%3Cpath d='M6 0h4v7h2v1h2v1h2v2h2v6h-2v3h-2v2H6v-2H4v-3H2v-4H0v-3h4v1h2V0z' fill='%23FFFFFF'/%3E%3Cpath d='M7 1h2v8h2V8h2v2h2V9h2v7h-1v3h-2v2H7v-2H5v-3H3v-3H1v-2h3v2h2v-2h1V1z' fill='%23161A13'/%3E%3Cpath d='M8 2h1v8h2v-1h1v2h2v-1h1v6h-1v2h-2v2H8v-2H6v-3H4v-2H3v-1h1v2h3v-2h1V2z' fill='%23FFD41F'/%3E%3C/svg%3E") 6 1, pointer;
+
+  /* Authentic Retro 1-Bit Checkerboard Dither Patterns */
+  --px-dither-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='2' height='2' fill='%23161A13' fill-opacity='0.14'/%3E%3Crect x='2' y='2' width='2' height='2' fill='%23161A13' fill-opacity='0.14'/%3E%3C/svg%3E");
+  --px-dither-bold: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='2' height='2' fill='%23161A13' fill-opacity='0.42'/%3E%3Crect x='2' y='2' width='2' height='2' fill='%23161A13' fill-opacity='0.42'/%3E%3C/svg%3E");
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: #1B1E18;
+  color: var(--lcd-ink);
+  font-family: var(--font-ui);
+  cursor: var(--cursor-arrow);
+  scroll-behavior: auto;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background: #1B1E18;
+  overflow-x: hidden;
+}
+
+a, button, input[type="submit"], input[type="checkbox"], label[for], [role="button"], .clickable {
+  cursor: var(--cursor-hand);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--lcd-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--banana);
+}
+
+button, input, textarea, select {
+  font-family: inherit;
+  color: inherit;
+}
+
+.px-sprite {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.hd-photo {
+  image-rendering: auto;
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>逛品种馆 · 看大家的作品 — 香蕉猴作社</title>
+  <link rel="icon" href="assets/logos/logo-gallery.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/console-c.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+</head>
+<body data-page="hall">
+
+  <div id="lcd-mount">
+    <!-- Clean Top Bar -->
+    <div class="lcd-topbar">
+      <div class="lcd-topbar-left">
+        <a class="lcd-back-link" href="index.html">◀ 返回首页</a>
+      </div>
+      <div class="lcd-topbar-center">
+        <h1 class="lcd-title">O~banana 品种馆</h1>
+        <div class="lcd-subtitle">逛品种馆 · 看大家的作品（作品展示空间，不限专业与题材）</div>
+      </div>
+      <div class="lcd-topbar-right">
+        <a class="px-btn px-btn-yellow px-btn-sm" href="submit.html">＋ 提交作品</a>
+      </div>
+    </div>
+
+    <!-- 1. EXHIBITION ISSUE DIRECTORY (Theme Poster + Issue/Theme + Status; Upcoming = Preview Only!) -->
+    <section aria-label="展馆期数目录">
+      <div class="hall-dir-poster-rail" id="hall-dir-rail">
+        <button type="button" class="hall-dir-pcard" data-vol="0">
+          <img class="hd-photo hall-dir-thumb" src="assets/photos/13_gold_banana.jpg" alt="第 0 期海报" />
+          <div class="hall-dir-pbody">
+            <div class="hall-dir-top">
+              <span class="hall-dir-vol">VOL.00</span>
+              <span class="hall-dir-status">已归档</span>
+            </div>
+            <strong class="hall-dir-title">第 0 期 · 创社试验展</strong>
+            <span class="hall-dir-meta">3 件示例归档 · 已公布结果</span>
+          </div>
+        </button>
+
+        <button type="button" class="hall-dir-pcard is-active" data-vol="1">
+          <img class="hd-photo hall-dir-thumb" src="assets/photos/02_lamp.jpg" alt="第 1 期 O design 海报" />
+          <div class="hall-dir-pbody">
+            <div class="hall-dir-top">
+              <span class="hall-dir-vol">VOL.01</span>
+              <span class="hall-dir-status is-live">● 本期展出中</span>
+            </div>
+            <strong class="hall-dir-title">第 1 期 ·「O design」</strong>
+            <span class="hall-dir-meta" id="dir-vol1-count">征集展出中 · 含示例作品</span>
+          </div>
+        </button>
+
+        <button type="button" class="hall-dir-pcard is-upcoming" data-vol="2">
+          <div class="hall-dir-thumb hall-dir-upcoming-art" aria-hidden="true">
+            <span>VOL.02</span>
+            <small>筹备中</small>
+          </div>
+          <div class="hall-dir-pbody">
+            <div class="hall-dir-top">
+              <span class="hall-dir-vol">VOL.02</span>
+              <span class="hall-dir-status">预告 · 筹备中</span>
+            </div>
+            <strong class="hall-dir-title">第 2 期 · 新主题筹备</strong>
+            <span class="hall-dir-meta">仅作预告，暂不进入空展厅</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Inline Preview Notice when clicking Upcoming VOL.02 (NEVER enters an empty hall!) -->
+      <div class="px-card is-yellow" id="vol2-preview-banner" hidden style="padding:12px 16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div style="font-size:13.5px;font-weight:700;">
+          🌱 <strong>第 2 期（筹备中预告）</strong>：下一期主题与展厅仍在筹备中，暂未开放空展厅。你可继续浏览第 1 期或往期归档。
+        </div>
+        <button type="button" class="px-btn px-btn-dark px-btn-sm" id="btn-close-vol2-tip">知道了 ✕</button>
+      </div>
+    </section>
+
+    <!-- 2. CURATORIAL BAR (Prev/Next/Current Issue + Past Results + Filter) -->
+    <section class="hall-curatorial-bar" id="hall-curatorial-bar" aria-live="polite"></section>
+
+    <!-- 3. HD WORKS GRID (Click ANY card -> In-Place Lightbox; ZERO scroll jump; Pagination-ready!) -->
+    <section aria-label="当期展厅作品列表">
+      <div class="hall-works-grid" id="hall-works-grid"></div>
+      <div class="hall-pagination" id="hall-pagination" hidden></div>
+    </section>
+
+    <div class="scheme-c-end-banner">
+      ▼ 已浏览至品种馆最底端，下方即出现掌机实体按键底座（A 确认 · B 返回首页） ▼
+    </div>
+  </div>
+
+  <!-- IN-PLACE HD LIGHTBOX MODAL (Preserves exact scroll, issue, filter, page & card focus!) -->
+  <div class="hall-lightbox-backdrop" id="hall-lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="高清作品大图展签">
+    <div class="hall-lightbox-panel" id="hall-lightbox-panel"></div>
+  </div>
+
+  <script src="js/spring.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/console-c.js"></script>
+  <script>
+    window.BMCConsole.init({ active: 'hall', isHome: false });
+
+    const PAGE_SIZE = 12;
+    const params = new URLSearchParams(window.location.search);
+    let currentVol = params.get('vol') === '0' ? 0 : 1; // VOL.02 is preview-only!
+    let currentFilter = 'all'; // 'all' | 'award' | 'exhibit'
+    let currentPage = 1;
+    let activeModalWorkId = null;
+    let activePhotoIdx = 0;
+    let zoomedFull = false;
+    let lastTriggerCardId = null;
+    let touchStartX = null;
+
+    const dirCards = document.querySelectorAll('.hall-dir-pcard');
+    const vol2Banner = document.getElementById('vol2-preview-banner');
+    const curatorialEl = document.getElementById('hall-curatorial-bar');
+    const gridEl = document.getElementById('hall-works-grid');
+    const pagerEl = document.getElementById('hall-pagination');
+    const lightboxEl = document.getElementById('hall-lightbox');
+    const lightboxPanel = document.getElementById('hall-lightbox-panel');
+
+    function getFilteredWorks() {
+      const list = window.BMCStore.getAllWorks(currentVol);
+      if (currentVol === 1 && currentFilter === 'award') return list.filter((w) => w.awardEntry);
+      if (currentVol === 1 && currentFilter === 'exhibit') return list.filter((w) => !w.awardEntry);
+      return list;
+    }
+
+    function syncUrl() {
+      const url = new URL(window.location.href);
+      if (currentVol === 1) url.searchParams.delete('vol');
+      else url.searchParams.set('vol', String(currentVol));
+      if (activeModalWorkId) url.searchParams.set('open', activeModalWorkId);
+      else url.searchParams.delete('open');
+      window.history.replaceState({}, '', url.toString());
+    }
+
+    function renderDirectory() {
+      const vol1All = window.BMCStore.getAllWorks(1);
+      const realCnt = vol1All.filter((w) => !w.isSample).length;
+      const sampleCnt = vol1All.filter((w) => w.isSample).length;
+      const cntEl = document.getElementById('dir-vol1-count');
+      if (cntEl) {
+        cntEl.textContent = realCnt > 0
+          ? `${realCnt} 件投稿 + ${sampleCnt} 件示例作品`
+          : `征集中 · ${sampleCnt} 件示例作品（示例不代表真实投稿）`;
+      }
+      dirCards.forEach((c) => c.classList.toggle('is-active', Number(c.dataset.vol) === currentVol));
+    }
+
+    function renderMain() {
+      renderDirectory();
+      const works = getFilteredWorks();
+      const allInVol = window.BMCStore.getAllWorks(currentVol);
+      const totalPages = Math.max(1, Math.ceil(works.length / PAGE_SIZE));
+      currentPage = Math.max(1, Math.min(currentPage, totalPages));
+      const slice = works.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
+      curatorialEl.innerHTML = `
+        <div style="min-width:0;flex:1;">
+          <strong>${currentVol === 1 ? `第 1 期「O design」展厅（${works.length} 件）` : `第 0 期创社试验归档（${works.length} 件）`}</strong>
+          <span>点开卡片原地看大图、点赞（扔香蕉，不计票不扣币）或投蕉币；带「示例」标签的为演示示例作品。</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          ${currentVol === 0
+            ? `<button type="button" class="px-btn px-btn-sm px-btn-yellow" id="btn-back-current">回到本期 VOL.01 ▶</button>
+               <a class="px-btn px-btn-sm" href="winner.html">已公布结果 →</a>`
+            : `<button type="button" class="px-btn px-btn-sm" id="btn-prev-vol">◀ 上一期 VOL.00</button>
+               <div class="vol-seg-switch">
+                 <button type="button" class="vol-seg-btn ${currentFilter === 'all' ? 'is-active' : ''}" data-filter="all">全部 (${allInVol.length})</button>
+                 <button type="button" class="vol-seg-btn ${currentFilter === 'award' ? 'is-active' : ''}" data-filter="award">已参赛</button>
+                 <button type="button" class="vol-seg-btn ${currentFilter === 'exhibit' ? 'is-active' : ''}" data-filter="exhibit">仅展出</button>
+               </div>`}
+        </div>
+      `;
+
+      document.getElementById('btn-prev-vol')?.addEventListener('click', () => switchVol(0));
+      document.getElementById('btn-back-current')?.addEventListener('click', () => switchVol(1));
+      curatorialEl.querySelectorAll('[data-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentFilter = btn.dataset.filter;
+          currentPage = 1;
+          renderMain();
+        });
+      });
+
+      if (slice.length === 0) {
+        gridEl.style.display = 'block';
+        gridEl.innerHTML = `
+          <div class="px-card" style="padding:32px 20px;text-align:center;">
+            <img class="px-sprite" src="assets/sprites/monkey_avatar.png" alt="" style="height:76px;margin-bottom:8px;">
+            <h3 style="margin:0 0 6px;">当前筛选下暂无作品</h3>
+            <p style="margin:0 0 14px;font-size:13.5px;color:var(--lcd-ink-soft);">换个筛选条件看看，或提交你的第一件作品！</p>
+            <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="px-btn" id="btn-reset-filter">显示全部作品</button>
+              <a class="px-btn px-btn-yellow" href="submit.html">▶ 免费提交作品</a>
+            </div>
+          </div>`;
+        pagerEl.hidden = true;
+        document.getElementById('btn-reset-filter')?.addEventListener('click', () => {
+          currentFilter = 'all'; currentPage = 1; renderMain();
+        });
+        return;
+      }
+
+      gridEl.style.display = '';
+      gridEl.innerHTML = slice.map((w) => {
+        const multiCount = (w.photos && w.photos.length > 1) ? ` · ${w.photos.length}图` : '';
+        return `
+          <article class="px-card work-card" data-work-id="${w.id}" tabindex="0" role="button" aria-label="查看大图：${w.title}">
+            <div class="hd-photo-frame">
+              <span class="hd-photo-tag">${w.num}${multiCount}</span>
+              <span class="hd-photo-tag-right">${w.isSample ? `示例 · ${w.tag}` : w.tag}</span>
+              <img class="hd-photo" src="${w.photo}" alt="${w.title}" loading="lazy" />
+              <span class="work-zoom-hint">🔍 原地放大</span>
+            </div>
+            <div class="work-card-foot">
+              <div class="work-card-title" title="${w.title}">${w.title}</div>
+              <div class="work-card-stats">
+                <span>${w.author}</span>
+                <span>♥ ${w.displayLikes}</span>
+                <span>● ${w.displayCoins}</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      gridEl.querySelectorAll('.work-card').forEach((card) => {
+        const open = () => openLightbox(card.dataset.workId);
+        card.addEventListener('click', open);
+        card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+      });
+
+      // Pagination bar (ready for >12 / 100+ works cleanly!)
+      if (totalPages > 1) {
+        pagerEl.hidden = false;
+        pagerEl.innerHTML = `
+          <button type="button" class="px-btn px-btn-sm" id="pg-prev" ${currentPage <= 1 ? 'disabled' : ''}>◀ 上一页</button>
+          <span style="font-family:var(--font-px-cjk);font-size:13px;font-weight:700;">第 ${currentPage} / ${totalPages} 页（共 ${works.length} 件）</span>
+          <button type="button" class="px-btn px-btn-sm" id="pg-next" ${currentPage >= totalPages ? 'disabled' : ''}>下一页 ▶</button>
+        `;
+        document.getElementById('pg-prev')?.addEventListener('click', () => { currentPage--; renderMain(); });
+        document.getElementById('pg-next')?.addEventListener('click', () => { currentPage++; renderMain(); });
+      } else {
+        pagerEl.hidden = true;
+      }
+    }
+
+    // ---------- IN-PLACE HD LIGHTBOX (0px Scroll Jump + Swipe + Banana Throw Like + Honest Vote) ----------
+    function renderLightbox() {
+      if (!activeModalWorkId) return;
+      const works = getFilteredWorks();
+      const idx = works.findIndex((w) => w.id === activeModalWorkId);
+      const work = works[idx] || window.BMCStore.getWorkById(activeModalWorkId);
+      if (!work) { closeLightbox(); return; }
+
+      const member = window.BMCStore.getMember();
+      const photoList = (work.photos && work.photos.length > 0) ? work.photos : [work.photo];
+      activePhotoIdx = Math.max(0, Math.min(activePhotoIdx, photoList.length - 1));
+      const curPhoto = photoList[activePhotoIdx];
+
+      const coinsText = member
+        ? (work.voted ? '✓ 已投 1 蕉币' : `● 投 1 蕉币（余 ${member.coins}）`)
+        : '● 投 1 蕉币（需登录）';
+
+      lightboxPanel.classList.toggle('is-zoomed', zoomedFull);
+      lightboxPanel.innerHTML = `
+        <div class="hall-lb-bar">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <span class="px-pill px-pill-dark">${work.num}</span>
+            ${work.isSample ? '<span class="px-pill" style="font-size:11px;">示例作品</span>' : ''}
+            <strong style="font-family:var(--font-px-cjk);font-size:16.5px;overflow-wrap:anywhere;">${work.title}</strong>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <button type="button" class="px-btn px-btn-sm" id="lb-prev" title="上一件作品 (←)">◀</button>
+            <span style="font-family:var(--font-px);font-size:11px;font-weight:700;">${idx >= 0 ? `${idx + 1}/${works.length}` : ''}</span>
+            <button type="button" class="px-btn px-btn-sm" id="lb-next" title="下一件作品 (→)">▶</button>
+            <button type="button" class="px-btn px-btn-dark px-btn-sm" id="lb-close" title="关闭回到原卡片位置 (Esc / B)">✕ 关闭</button>
+          </div>
+        </div>
+
+        <div class="hall-lightbox-grid">
+          <div class="hall-lb-media">
+            <div class="hall-lb-img-wrap" id="lb-img-wrap" title="${zoomedFull ? '点击恢复常规视图' : '点击放大看细节（手机可左右滑动切图）'}">
+              <img class="hd-photo" src="${curPhoto}" alt="${work.title}" />
+              <span class="hall-lb-zoom-pill">${photoList.length > 1 ? `${activePhotoIdx + 1}/${photoList.length} · ` : ''}${zoomedFull ? '－ 还原' : '＋ 放大'}</span>
+            </div>
+            ${photoList.length > 1
+              ? `<div class="work-multi-thumbs" style="margin-top:10px;">
+                   ${photoList.map((src, i) => `<button type="button" class="work-thumb-btn ${i === activePhotoIdx ? 'is-active' : ''}" data-pidx="${i}"><img class="hd-photo" src="${src}" alt="图 ${i + 1}" /></button>`).join('')}
+                 </div>`
+              : ''}
+          </div>
+
+          <div class="hall-lb-info">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <span class="px-pill ${work.awardEntry ? 'px-pill-yellow' : ''}">${work.awardEntry ? '★ 展出并参赛（三奖同评）' : '仅展出'}</span>
+              <span style="font-size:12px;font-weight:800;color:var(--lcd-muted);">第 ${work.vol} 期</span>
+            </div>
+
+            <div class="hall-lb-meta">
+              <div><strong>署名：</strong>${work.author}</div>
+              <div><strong>材质 / 媒介：</strong>${work.material}</div>
+              ${work.themeNote ? `<div><strong>赛题理解：</strong>${work.themeNote}</div>` : ''}
+            </div>
+
+            <p class="hall-lb-story">${work.story}</p>
+
+            <div class="hall-lb-actions">
+              <button type="button" class="px-btn ${work.liked ? 'px-btn-dark' : ''}" id="lb-like" title="点赞仅表达喜欢，可随时取消，不计票不扣币">
+                ${work.liked ? '🍌 已点赞（点可撤销）' : '🍌 扔香蕉点赞'} · ${work.displayLikes}
+              </button>
+              <button type="button" class="px-btn px-btn-yellow" id="lb-vote" title="社员投 1 枚蕉币用于纸香蕉观众奖">
+                ${coinsText}
+              </button>
+            </div>
+            <div style="font-size:11.5px;color:var(--lcd-muted);font-weight:600;">
+              提示：点赞可取消、不计票、不扣币；纸香蕉投票使用社员蕉币（扣除 1 枚并实时同步）。
+            </div>
+
+            <div style="margin-top:auto;padding-top:10px;border-top:2px dashed rgba(22,26,19,0.28);display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;flex-wrap:wrap;gap:8px;">
+              <span style="color:var(--lcd-muted);">← / → 切作品 · Esc / B 返回原位</span>
+              <a href="work.html?id=${encodeURIComponent(work.id)}" style="color:var(--lcd-ink);text-decoration:underline;">打开独立作品页 ↗</a>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const imgWrap = document.getElementById('lb-img-wrap');
+      document.getElementById('lb-close')?.addEventListener('click', closeLightbox);
+      imgWrap?.addEventListener('click', () => { zoomedFull = !zoomedFull; renderLightbox(); });
+      imgWrap?.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; }, { passive: true });
+      imgWrap?.addEventListener('touchend', (e) => {
+        if (touchStartX === null) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        touchStartX = null;
+        if (Math.abs(dx) < 38) return;
+        if (photoList.length > 1) {
+          activePhotoIdx = (activePhotoIdx + (dx < 0 ? 1 : -1) + photoList.length) % photoList.length;
+          renderLightbox();
+        } else {
+          stepLightbox(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+
+      document.getElementById('lb-prev')?.addEventListener('click', () => stepLightbox(-1));
+      document.getElementById('lb-next')?.addEventListener('click', () => stepLightbox(1));
+      lightboxPanel.querySelectorAll('[data-pidx]').forEach((b) => {
+        b.addEventListener('click', () => { activePhotoIdx = Number(b.dataset.pidx); renderLightbox(); });
+      });
+
+      // FUN BANANA-THROW LIKE ANIMATION (Revokable, separated from coin votes!)
+      document.getElementById('lb-like')?.addEventListener('click', (e) => {
+        const btn = e.currentTarget;
+        const liked = window.BMCStore.toggleLike(work.id);
+        window.BMCMotion.throwBananaLike(btn, imgWrap, !liked);
+        window.BMCMotion.showToast(liked ? `扔出一根香蕉点赞「${work.title}」！（不计票、不扣币）` : '已撤销点赞');
+        renderMain();
+        renderLightbox();
+      });
+
+      // HONEST COIN VOTE (Only animates AFTER real deduction succeeds; guest returns right back after login!)
+      document.getElementById('lb-vote')?.addEventListener('click', (e) => {
+        const btn = e.currentTarget;
+        const m = window.BMCStore.getMember();
+        if (!m) {
+          const ret = `hall.html?vol=${currentVol}&open=${encodeURIComponent(work.id)}`;
+          window.BMCMotion.showToast('投票需要社员证：正在前往登录，登录后自动返回当前作品！', 2400);
+          setTimeout(() => { window.location.href = `login.html?return=${encodeURIComponent(ret)}`; }, 850);
+          return;
+        }
+        const res = window.BMCStore.castVote(work.id);
+        if (!res.ok) {
+          const msgs = {
+            ALREADY_VOTED: '你已经给这件作品投过 1 枚蕉币，不能重复投票。',
+            SELF_VOTE: '不能给自己提交的作品投蕉币哦。',
+            NO_COINS: '你的蕉币余额不足（剩余 0 枚），可在社员中心查看投票记录。',
+          };
+          window.BMCMotion.showToast(msgs[res.reason] || '当前无法完成投票，请稍后重试');
+          return;
+        }
+        // Only animate AFTER real coin deduction succeeded!
+        const slotTarget = document.getElementById('hw-slot-btn');
+        window.BMCMotion.launchCoinArc(slotTarget, btn, () => {
+          const br = btn.getBoundingClientRect();
+          window.BMCMotion.burstPixelConfetti(br.left + br.width * 0.5, br.top + 10, 18);
+          window.BMCMotion.showToast(`投币成功！「${work.title}」有效票 +1（你剩余 ${res.coinsLeft} 枚蕉币）`);
+          renderMain();
+          renderLightbox();
+        });
+      });
+    }
+
+    function openLightbox(workId) {
+      activeModalWorkId = workId;
+      lastTriggerCardId = workId;
+      activePhotoIdx = 0;
+      zoomedFull = false;
+      syncUrl();
+      renderLightbox();
+      lightboxEl.classList.add('is-open');
+      lightboxEl.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('lb-close')?.focus();
+    }
+
+    function closeLightbox() {
+      if (!activeModalWorkId) return;
+      activeModalWorkId = null;
+      zoomedFull = false;
+      syncUrl();
+      lightboxEl.classList.remove('is-open');
+      lightboxEl.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      // Restore keyboard focus right back to the original card without shifting scroll!
+      if (lastTriggerCardId) {
+        const card = gridEl.querySelector(`.work-card[data-work-id="${CSS.escape(lastTriggerCardId)}"]`);
+        card?.focus({ preventScroll: true });
+      }
+    }
+
+    function stepLightbox(delta) {
+      const works = getFilteredWorks();
+      if (works.length <= 1) return;
+      const idx = works.findIndex((w) => w.id === activeModalWorkId);
+      const nextIdx = (idx + delta + works.length) % works.length;
+      activeModalWorkId = works[nextIdx].id;
+      lastTriggerCardId = activeModalWorkId;
+      activePhotoIdx = 0;
+      zoomedFull = false;
+      syncUrl();
+      renderLightbox();
+    }
+
+    function switchVol(vol) {
+      if (vol === 2) {
+        // Upcoming issue is PREVIEW ONLY — NEVER enters an empty hall!
+        vol2Banner.hidden = false;
+        vol2Banner.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 260, easing: 'cubic-bezier(0.22, 1.35, 0.36, 1)' });
+        return;
+      }
+      vol2Banner.hidden = true;
+      currentVol = vol;
+      currentFilter = 'all';
+      currentPage = 1;
+      syncUrl();
+      renderMain();
+    }
+
+    dirCards.forEach((c) => c.addEventListener('click', () => switchVol(Number(c.dataset.vol))));
+    document.getElementById('btn-close-vol2-tip')?.addEventListener('click', () => { vol2Banner.hidden = true; });
+    lightboxEl.addEventListener('click', (e) => { if (e.target === lightboxEl) closeLightbox(); });
+
+    window.addEventListener('bmc:btn-b', (e) => {
+      if (activeModalWorkId) { e.preventDefault(); closeLightbox(); }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (!activeModalWorkId) return;
+      if (e.key === 'ArrowLeft') stepLightbox(-1);
+      if (e.key === 'ArrowRight') stepLightbox(1);
+    });
+
+    renderMain();
+
+    // Auto-reopen target work if returning directly from login!
+    const openParam = params.get('open');
+    if (openParam) {
+      setTimeout(() => openLightbox(openParam), 80);
+    }
+  </script>
+</body>
+</html>

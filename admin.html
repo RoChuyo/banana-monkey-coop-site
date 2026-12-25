@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>管理员审核与授权检查 — 香蕉猴作社</title>
+  <link rel="icon" href="assets/logos/logo-main.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/console-c.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+</head>
+<body data-page="admin">
+
+  <div id="lcd-mount">
+    <div class="lcd-topbar">
+      <div class="lcd-topbar-left">
+        <a class="lcd-back-link" href="index.html">◀ 返回首页</a>
+      </div>
+      <div class="lcd-topbar-center">
+        <h1 class="lcd-title">管理员审核与授权检查 · ADMIN REVIEW</h1>
+      </div>
+      <div class="lcd-topbar-right">
+        <a class="px-btn" href="author.html">查看作者反馈视图 →</a>
+      </div>
+    </div>
+
+    <!-- Admin Filter Tabs + Live Counters -->
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
+      <div class="vol-seg-switch" id="admin-filter-tabs">
+        <button type="button" class="vol-seg-btn is-active" data-filter="all">全部投稿</button>
+        <button type="button" class="vol-seg-btn" data-filter="pending_review">待审核</button>
+        <button type="button" class="vol-seg-btn" data-filter="approved">已上架</button>
+        <button type="button" class="vol-seg-btn" data-filter="revision">已退回修改</button>
+      </div>
+      <span class="px-pill px-pill-dark" id="admin-queue-stats">审核台演示模式（本地实时同步品种馆与作者管理）</span>
+    </div>
+
+    <div id="admin-queue-root" style="display:flex;flex-direction:column;gap:18px;"></div>
+
+    <div class="scheme-c-end-banner">
+      ▼ 已浏览至管理员审核台最底端，下方即出现掌机实体按键底座 ▼
+    </div>
+  </div>
+
+  <script src="js/spring.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/console-c.js"></script>
+  <script>
+    window.BMCConsole.init({ active: 'admin', isHome: false });
+
+    const root = document.getElementById('admin-queue-root');
+    const statsEl = document.getElementById('admin-queue-stats');
+    let currentFilter = 'all';
+
+    document.querySelectorAll('#admin-filter-tabs .vol-seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll('#admin-filter-tabs .vol-seg-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+        renderQueue();
+      });
+    });
+
+    function renderQueue() {
+      const all = window.BMCStore.getReviewItems();
+      const pendingCnt = all.filter((w) => w.reviewStatus === 'pending_review' || w.reviewStatus === 'pending_email').length;
+      const approvedCnt = all.filter((w) => w.reviewStatus === 'approved').length;
+      statsEl.textContent = `队列统计：待处理 ${pendingCnt} 件 · 已入馆 ${approvedCnt} 件 · 共 ${all.length} 件`;
+
+      const filtered = currentFilter === 'all'
+        ? all
+        : all.filter((w) => currentFilter === 'pending_review'
+            ? (w.reviewStatus === 'pending_review' || w.reviewStatus === 'pending_email')
+            : w.reviewStatus === currentFilter);
+
+      if (filtered.length === 0) {
+        root.innerHTML = `<div class="px-card" style="padding:28px;text-align:center;">该筛选状态下暂无作品。</div>`;
+        return;
+      }
+
+      root.innerHTML = filtered.map((w) => {
+        const isApproved = w.reviewStatus === 'approved';
+        const isRev = w.reviewStatus === 'revision';
+        return `
+          <article class="px-card ${isApproved ? 'is-yellow' : ''}" style="padding:18px 20px;">
+            <div style="display:grid;grid-template-columns:220px 1fr;gap:20px;align-items:start;" class="admin-row-grid">
+              <div>
+                <div class="hd-photo-frame">
+                  <span class="hd-photo-tag">${w.num} · HD 核验</span>
+                  <img class="hd-photo" src="${w.photo}" alt="${w.title}" />
+                </div>
+                <div style="margin-top:8px;font-size:12px;font-weight:800;color:var(--lcd-ink-soft);">
+                  联系邮箱：<code>${w.email || 'banana@coop.org'}</code>
+                </div>
+              </div>
+
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+                  <h2 style="margin:0;font-size:21px;">${w.title} <span style="font-size:14px;color:var(--lcd-ink-soft);">by ${w.author}</span></h2>
+                  <span class="px-pill ${isApproved ? 'px-pill-dark' : 'px-pill-yellow'}">
+                    ${isApproved ? '✓ 已审核通过并上架' : isRev ? '✎ 已退回作者修改' : w.emailVerified ? '⏳ 待审核授权' : '✉ 待作者验证邮箱'}
+                  </span>
+                </div>
+
+                <p style="margin:0 0 12px;font-size:13.5px;line-height:1.65;font-family:var(--font-body);color:var(--lcd-ink-soft);">
+                  <strong>材质：</strong>${w.material} ｜ <strong>说明：</strong>${w.story}
+                </p>
+
+                <!-- 3-Item Authorization & Quality Checklist -->
+                <div style="display:flex;gap:14px;flex-wrap:wrap;padding:10px 12px;background:#EEF0E2;border:2px solid var(--lcd-ink);margin-bottom:12px;">
+                  <label class="px-check-label" style="font-size:13px;">
+                    <input type="checkbox" ${w.emailVerified ? 'checked' : ''} disabled />
+                    <span>邮箱归属已验证</span>
+                  </label>
+                  <label class="px-check-label" style="font-size:13px;">
+                    <input type="checkbox" class="chk-auth" data-id="${w.id}" ${w.authChecked !== false ? 'checked' : ''} />
+                    <span>作者公开展示授权有效</span>
+                  </label>
+                  <label class="px-check-label" style="font-size:13px;">
+                    <input type="checkbox" checked />
+                    <span>高清原图清晰无侵权</span>
+                  </label>
+                </div>
+
+                <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                  <input class="px-input admin-fb-input" data-id="${w.id}" type="text"
+                         placeholder="输入审核评语或退回修改建议（可选）"
+                         value="${w.reviewFeedback || ''}"
+                         style="flex:1;min-width:220px;padding:8px 10px;font-size:13.5px;" />
+                  <button type="button" class="px-btn px-btn-yellow px-btn-sm btn-approve" data-id="${w.id}">✓ 通过并正式上展</button>
+                  <button type="button" class="px-btn px-btn-dark px-btn-sm btn-reject" data-id="${w.id}">✎ 退回修改并反馈</button>
+                  ${isApproved ? `<button type="button" class="px-btn px-btn-sm btn-takedown" data-id="${w.id}" style="color:#9B2C1B;">✕ 下架撤展</button>` : ''}
+                  ${isApproved ? `<a class="px-btn px-btn-sm" href="work.html?id=${encodeURIComponent(w.id)}">查看展签 →</a>` : ''}
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      root.querySelectorAll('.btn-approve').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.id;
+          const fb = root.querySelector(`.admin-fb-input[data-id="${id}"]`)?.value || '审核通过！已以高清原图上架 O~banana 品种馆。';
+          const auth = root.querySelector(`.chk-auth[data-id="${id}"]`)?.checked ?? true;
+          window.BMCStore.verifyWorkEmail(id);
+          window.BMCStore.reviewWork(id, { status: 'approved', feedback: fb, authChecked: auth });
+          window.BMCMotion.burstPixelConfetti(window.innerWidth * 0.5, 220, 26);
+          window.BMCMotion.showToast('已审核通过！作品已实时上架 O~banana 品种馆并同步至作者管理');
+          renderQueue();
+        });
+      });
+
+      root.querySelectorAll('.btn-reject').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.id;
+          const fb = root.querySelector(`.admin-fb-input[data-id="${id}"]`)?.value.trim() || '请补充清晰高清图或完整创作说明后凭回执重新提交。';
+          window.BMCStore.reviewWork(id, { status: 'revision', feedback: fb, authChecked: true });
+          window.BMCMotion.showToast('已退回修改！反馈已推送至「查回执 / 作品管理」');
+          renderQueue();
+        });
+      });
+
+      root.querySelectorAll('.btn-takedown').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.id;
+          window.BMCStore.withdrawUserWork(id);
+          window.BMCMotion.showToast('已下架撤展，该作品已从品种馆移除');
+          renderQueue();
+        });
+      });
+    }
+
+    renderQueue();
+  </script>
+  <style>
+    @media (max-width: 760px) { .admin-row-grid { grid-template-columns: 1fr !important; } }
+  </style>
+</body>
+</html>

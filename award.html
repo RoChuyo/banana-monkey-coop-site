@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>本期竞赛 · 第一届「O design」— 香蕉猴作社</title>
+  <link rel="icon" href="assets/logos/logo-award.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/console-c.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+</head>
+<body data-page="award">
+
+  <div id="lcd-mount">
+    <!-- Clean Top Bar (NO duplicate submit buttons!) -->
+    <div class="lcd-topbar">
+      <div class="lcd-topbar-left">
+        <a class="lcd-back-link" href="index.html">◀ 返回首页</a>
+      </div>
+      <div class="lcd-topbar-center">
+        <h1 class="lcd-title">本期竞赛 · 香蕉设计奖</h1>
+      </div>
+      <div class="lcd-topbar-right">
+        <a class="px-btn px-btn-sm" href="winner.html">往期获奖</a>
+      </div>
+    </div>
+
+    <!-- 1. ABOVE-THE-FOLD STRICT ORDER: Theme -> Status -> Deadline/Timezone -> Brief Rules -> SINGLE Submit CTA -->
+    <section class="px-card award-hero-clean" id="contest-hero-root" aria-live="polite"></section>
+
+    <!-- 2. COMPACT 3 MEDALS SIDE-BY-SIDE (Click to Flip Open Criteria with Monkey Animation; Click Again to Collapse; NEVER triggers signup!) -->
+    <section class="px-card award-medals-section" aria-label="三个奖项评选标准">
+      <div class="award-medals-head">
+        <div>
+          <strong style="font-family:var(--font-px-cjk);font-size:18px;">报名一次，三个奖都会评 · 点奖章看评选标准</strong>
+          <div style="font-size:12.5px;color:var(--lcd-ink-soft);margin-top:2px;font-weight:600;">
+            三个奖项是三种评选标准，不是三个赛道；点击奖章展开或收起说明，不会触发报名或勾选。
+          </div>
+        </div>
+      </div>
+
+      <div class="award-medals-row" role="tablist" aria-label="查看三个奖项评选标准">
+        <button type="button" class="award-medal-btn" data-medal="gold" aria-expanded="false">
+          <img class="px-sprite" src="assets/sprites/trophy_gold.png" alt="金香蕉奖章" draggable="false" />
+          <div class="award-medal-text">
+            <strong>金香蕉 · 综合设计奖</strong>
+            <small>评委综合评分</small>
+          </div>
+          <span class="medal-caret">▼</span>
+        </button>
+
+        <button type="button" class="award-medal-btn" data-medal="black" aria-expanded="false">
+          <img class="px-sprite" src="assets/sprites/trophy_black.png" alt="黑香蕉奖章" draggable="false" />
+          <div class="award-medal-text">
+            <strong>黑香蕉 · 意外之作奖</strong>
+            <small>评委提名匿名票选</small>
+          </div>
+          <span class="medal-caret">▼</span>
+        </button>
+
+        <button type="button" class="award-medal-btn" data-medal="paper" aria-expanded="false">
+          <img class="px-sprite" src="assets/sprites/trophy_member.png" alt="纸香蕉奖章" draggable="false" />
+          <div class="award-medal-text">
+            <strong>纸香蕉 · 观众选择奖</strong>
+            <small>观众投票选出</small>
+          </div>
+          <span class="medal-caret">▼</span>
+        </button>
+      </div>
+
+      <!-- Monkey-Flipped Collapsible Criterion Drawer (Hidden until a medal is clicked!) -->
+      <div class="award-medal-drawer" id="award-medal-drawer" hidden></div>
+    </section>
+
+    <!-- 3. COMPACT FAQ (Placed cleanly after rules & medals) -->
+    <details class="faq-item" id="rules" style="margin-top:16px;">
+      <summary><span>常见问题与评审补充说明（题材限制 / 版权 / 投票机制）</span><span>展开 ＋</span></summary>
+      <div class="faq-body" style="display:grid;gap:10px;">
+        <div><strong>Q1. 必须画香蕉或做香蕉主题吗？</strong> 不必！香蕉象征创意本身。建筑、平面、摄影、绘画、手工、产品或半成品草图皆可投稿，参赛时只需写一句你对本期赛题「O design」的理解。</div>
+        <div><strong>Q2. 只想展出不参赛可以吗？</strong> 可以。全站使用同一张投稿表，默认仅展出；想参赛时再勾选「同时参加本期比赛」。</div>
+        <div><strong>Q3. 费用与版权如何约定？</strong> 参展与参赛永久免费；作品全部著作权归作者所有，平台仅按授权作非商业展示与归档，可凭回执随时联系更正或撤展。</div>
+        <div><strong>Q4. 点赞和纸香蕉投票有什么区别？</strong> 游客即可匿名点赞（可随时取消），点赞仅表达喜爱，不计入奖项票数、不扣蕉币；纸香蕉投票现沿用社员蕉币机制（与点赞完全分离）。</div>
+      </div>
+    </details>
+
+    <!-- 4. OPTIONAL COMPACT AWARD NAME SUGGESTION BOX (Below FAQ) -->
+    <details class="faq-item" style="margin-top:12px;">
+      <summary><span>🍌 下一根香蕉，你想奖给什么样的作品？（奖名征集 · 可选互动）</span><span>展开 ＋</span></summary>
+      <div class="faq-body">
+        <div class="award-idea-list" id="award-idea-list" style="margin-top:0;"></div>
+        <form class="award-idea-form" id="award-idea-form" novalidate>
+          <input class="px-input" id="idea-name" type="text" maxlength="16" placeholder="建议奖名（如：青香蕉奖）" required />
+          <input class="px-input" id="idea-desc" type="text" maxlength="60" placeholder="一句话说明想奖给什么样的作品……" required />
+          <button type="submit" class="px-btn px-btn-dark">提交想法</button>
+        </form>
+      </div>
+    </details>
+
+    <!-- Compact Contest Status Preview Switcher (Helps reviewers verify all 4 real states!) -->
+    <div class="contest-state-demo">
+      <span>赛期状态演示切换：</span>
+      <button type="button" class="px-btn px-btn-sm" data-demo-state="open">征集中</button>
+      <button type="button" class="px-btn px-btn-sm" data-demo-state="upcoming">未开放</button>
+      <button type="button" class="px-btn px-btn-sm" data-demo-state="judging">评审中</button>
+      <button type="button" class="px-btn px-btn-sm" data-demo-state="announced">已公布</button>
+    </div>
+
+    <div class="scheme-c-end-banner">
+      ▼ 已浏览至本期竞赛最底端，下方即出现掌机实体按键底座 ▼
+    </div>
+  </div>
+
+  <script src="js/spring.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/console-c.js"></script>
+  <script>
+    window.BMCConsole.init({ active: 'award', isHome: false });
+
+    const STATUS_META = {
+      upcoming:  { label: '未开放', badgeCls: '',            canSubmit: false, ctaNote: '本期竞赛尚未开放报名，预计开启时间待公布。', btnText: '本期竞赛未开放' },
+      open:      { label: '征集中', badgeCls: 'is-open',     canSubmit: true,  ctaNote: '现在可免费提交作品，默认仅展出，勾选即可同步参赛。', btnText: '▶ 免费提交作品' },
+      judging:   { label: '评审中', badgeCls: '',            canSubmit: false, ctaNote: '本期投稿已截止，正在评审与观众投票阶段，无法继续报名。', btnText: '本期投稿已截止' },
+      announced: { label: '已公布', badgeCls: 'is-done',     canSubmit: false, ctaNote: '本期投稿已截止，获奖结果已正式公布！', btnText: '本期投稿已截止' },
+    };
+
+    const MEDAL_DETAILS = {
+      gold: {
+        title: '金香蕉 · 综合设计奖',
+        who: '由评委综合打分选出（各选 1 件）',
+        desc: '评委看作品如何回应赛题、设计是否完整、表达是否清楚。综合平均分最高的作品获奖。',
+        note: '拟定细则：每件作品至少 3 份有效评分，同分复投；涉及评委本人作品须回避。',
+      },
+      black: {
+        title: '黑香蕉 · 意外之作奖',
+        who: '由评委提名并匿名票选（各选 1 件）',
+        desc: '哪个点子让评委没想到，作者还真把它做出来了？评委写下提名理由，再从入围作品（约前 10%）中匿名票选。',
+        note: '鼓励非典型、反直觉、出人意料的创意实践，不以商业完成度为唯一标准。',
+      },
+      paper: {
+        title: '纸香蕉 · 观众选择奖',
+        who: '由观众投票选出（各选 1 件）',
+        desc: '观众投出自己最喜欢的一件。有效票数最高的作品获奖，也可以同时获得评审奖。',
+        note: '当前沿用社员投蕉币机制；匿名点赞可随时取消，与有效票分离，不计票、不扣币。',
+      },
+    };
+
+    let openMedalKey = null;
+    const heroRoot = document.getElementById('contest-hero-root');
+    const drawerEl = document.getElementById('award-medal-drawer');
+    const medalBtns = document.querySelectorAll('.award-medal-btn');
+
+    function renderHero() {
+      const cfg = window.BMCStore.getContestConfig();
+      const st = STATUS_META[cfg.status] || STATUS_META.open;
+
+      document.querySelectorAll('[data-demo-state]').forEach((b) => {
+        b.classList.toggle('px-btn-yellow', b.dataset.demoState === cfg.status);
+      });
+
+      heroRoot.innerHTML = `
+        <div class="award-hero-header">
+          <div style="min-width:0;flex:1;">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+              <span class="award-status-badge ${st.badgeCls}"><span class="dot"></span>${st.label}</span>
+              <span style="font-family:var(--font-px);font-size:11.5px;font-weight:700;color:var(--lcd-muted);">VOL.0${cfg.vol}</span>
+            </div>
+            <h2 class="award-focus-title" style="margin:0 0 6px;">${cfg.issueLabel}</h2>
+            <p class="award-focus-sub">${cfg.themePrompt}</p>
+          </div>
+
+          <div class="award-primary-cta-box">
+            ${
+              st.canSubmit
+                ? `<a class="px-btn px-btn-yellow px-btn-lg" href="submit.html" data-a-confirm>${st.btnText}</a>`
+                : `<button type="button" class="px-btn px-btn-lg" disabled aria-disabled="true">${st.btnText}</button>`
+            }
+            ${cfg.status === 'announced' ? `<a class="px-btn px-btn-dark px-btn-sm" href="winner.html">查看本期公布结果 →</a>` : ''}
+            <small style="display:block;margin-top:6px;font-size:12px;color:var(--lcd-ink-soft);font-weight:600;">${st.ctaNote}</small>
+          </div>
+        </div>
+
+        <!-- Explicit Schedule Strip: Submit Deadline + Timezone, Exhibit Range, Judging & Announcement -->
+        <div class="award-schedule-strip">
+          <div class="award-sched-item">
+            <span class="sched-k">截稿时间</span>
+            <strong>${cfg.submitDeadline}</strong>
+          </div>
+          <div class="award-sched-item">
+            <span class="sched-k">展览周期</span>
+            <strong>${cfg.exhibitRange}</strong>
+          </div>
+          <div class="award-sched-item">
+            <span class="sched-k">评选阶段</span>
+            <strong>${cfg.judgingWindow}</strong>
+          </div>
+          <div class="award-sched-item">
+            <span class="sched-k">结果公布</span>
+            <strong>${cfg.announceDate}</strong>
+          </div>
+        </div>
+
+        <!-- Brief 3-Line Rules -->
+        <div class="award-rules-compact">
+          <div class="award-rule-chip">
+            <strong>① 永久免费 · 题材媒介不限</strong>
+            <span>建筑、平面、摄影、绘画、手工、产品皆可，不必画香蕉。</span>
+          </div>
+          <div class="award-rule-chip">
+            <strong>② 默认仅展出 · 自选参赛</strong>
+            <span>仅展出即可。想参赛时勾选「同时参加本期比赛」并写一句赛题理解。</span>
+          </div>
+          <div class="award-rule-chip">
+            <strong>③ 报名一次 · 三奖同评</strong>
+            <span>无需选赛道，提交一次即自动参与金、黑、纸香蕉全部评选。</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // Playful Monkey-Flip Expand/Collapse on Medal Click!
+    function toggleMedal(key) {
+      if (openMedalKey === key) {
+        openMedalKey = null;
+        drawerEl.hidden = true;
+        drawerEl.innerHTML = '';
+        medalBtns.forEach((b) => {
+          b.classList.remove('is-selected');
+          b.setAttribute('aria-expanded', 'false');
+        });
+        return;
+      }
+
+      openMedalKey = key;
+      const d = MEDAL_DETAILS[key];
+      medalBtns.forEach((b) => {
+        const active = b.dataset.medal === key;
+        b.classList.toggle('is-selected', active);
+        b.setAttribute('aria-expanded', active ? 'true' : 'false');
+      });
+
+      drawerEl.hidden = false;
+      drawerEl.innerHTML = `
+        <div class="medal-drawer-card">
+          <img class="medal-flip-monkey px-sprite" src="assets/sprites/monkey_peek_hall.png" alt="翻开展签的香蕉猴" draggable="false" />
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px;">
+              <strong style="font-family:var(--font-px-cjk);font-size:18px;">${d.title}</strong>
+              <span class="px-pill px-pill-dark">${d.who}</span>
+            </div>
+            <p style="margin:0 0 6px;font-size:14px;line-height:1.68;color:var(--lcd-ink);font-weight:600;">${d.desc}</p>
+            <div style="font-size:12.5px;color:var(--lcd-ink-soft);">${d.note}</div>
+          </div>
+          <button type="button" class="px-btn px-btn-sm" id="btn-close-medal" title="收起说明">收起 ▲</button>
+        </div>
+      `;
+
+      // Playful 3D flip + monkey hop spring animation!
+      if (!window.BMCMotion.prefersReduced()) {
+        drawerEl.animate(
+          [
+            { opacity: 0, transform: 'perspective(600px) rotateX(-16deg) translateY(-8px)' },
+            { opacity: 1, transform: 'perspective(600px) rotateX(3deg) translateY(2px)' },
+            { opacity: 1, transform: 'perspective(600px) rotateX(0deg) translateY(0)' },
+          ],
+          { duration: 360, easing: 'cubic-bezier(0.22, 1.36, 0.36, 1)' }
+        );
+        const mk = drawerEl.querySelector('.medal-flip-monkey');
+        mk?.animate(
+          [
+            { transform: 'translateY(14px) rotate(-14deg) scale(0.85)' },
+            { transform: 'translateY(-6px) rotate(6deg) scale(1.08)' },
+            { transform: 'translateY(0) rotate(0) scale(1)' },
+          ],
+          { duration: 420, easing: 'cubic-bezier(0.22, 1.4, 0.36, 1)' }
+        );
+      }
+
+      document.getElementById('btn-close-medal')?.addEventListener('click', () => toggleMedal(key));
+    }
+
+    medalBtns.forEach((btn) => {
+      btn.addEventListener('click', () => toggleMedal(btn.dataset.medal));
+    });
+
+    document.querySelectorAll('[data-demo-state]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        window.BMCStore.setContestStatus(btn.dataset.demoState);
+        renderHero();
+      });
+    });
+
+    // Optional Award Name Suggestion Box
+    const ideaListEl = document.getElementById('award-idea-list');
+    const ideaForm = document.getElementById('award-idea-form');
+    function renderIdeas() {
+      const ideas = window.BMCStore.getAwardIdeas();
+      ideaListEl.innerHTML = ideas.map((it) => `
+        <div class="award-idea-row">
+          <div style="min-width:0;">
+            <strong style="font-family:var(--font-px-cjk);font-size:14.5px;">🍌 ${it.name}</strong>
+            <span style="font-size:13px;color:var(--lcd-ink-soft);margin-left:8px;">${it.desc}</span>
+            <small style="margin-left:8px;font-size:11.5px;color:var(--lcd-muted);">by ${it.author}</small>
+          </div>
+          <button type="button" class="px-btn px-btn-sm ${it.upvoted ? 'px-btn-yellow' : ''} btn-idea-vote" data-id="${it.id}">
+            ${it.upvoted ? '✓ 已附议' : '+1 附议'} · ${it.votes}
+          </button>
+        </div>
+      `).join('');
+      ideaListEl.querySelectorAll('.btn-idea-vote').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const hit = window.BMCStore.toggleAwardIdeaVote(btn.dataset.id);
+          btn.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12, 0.90)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'cubic-bezier(0.22, 1.38, 0.36, 1)' });
+          if (hit) window.BMCMotion.showToast(hit.upvoted ? `已附议「${hit.name}」` : `已取消附议`);
+          renderIdeas();
+        });
+      });
+    }
+    ideaForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('idea-name').value.trim();
+      const desc = document.getElementById('idea-desc').value.trim();
+      if (!name || !desc) { window.BMCMotion.showToast('请填写建议奖名与一句话理由'); return; }
+      const m = window.BMCStore.getMember();
+      window.BMCStore.addAwardIdea({ name, desc, author: m ? m.name : '热心观众' });
+      ideaForm.reset();
+      window.BMCMotion.showToast(`想法「${name}」已记录！`);
+      renderIdeas();
+    });
+
+    renderHero();
+    renderIdeas();
+  </script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>邮箱验证 · 投稿授权确认 — 香蕉猴作社</title>
+  <link rel="icon" href="assets/logos/logo-main.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/console-c.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+</head>
+<body data-page="submit">
+
+  <div id="lcd-mount">
+    <div class="lcd-topbar">
+      <div class="lcd-topbar-left">
+        <a class="lcd-back-link" href="author.html">◀ 作者管理</a>
+      </div>
+      <div class="lcd-topbar-center">
+        <h1 class="lcd-title">邮箱验证 · EMAIL VERIFICATION</h1>
+      </div>
+      <div class="lcd-topbar-right">
+        <a class="px-btn" href="admin.html">进入管理员审核台 →</a>
+      </div>
+    </div>
+
+    <div id="verify-root"></div>
+
+    <div class="scheme-c-end-banner">
+      ▼ 已浏览至邮箱验证页最底端，下方即出现掌机实体按键底座 ▼
+    </div>
+  </div>
+
+  <script src="js/spring.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/console-c.js"></script>
+  <script>
+    window.BMCConsole.init({ active: 'submit', isHome: false });
+
+    const params = new URLSearchParams(window.location.search);
+    const root = document.getElementById('verify-root');
+
+    function renderVerify() {
+      const items = window.BMCStore.getReviewItems();
+      const targetId = params.get('work') || (items.find((w) => !w.emailVerified)?.id) || items[0]?.id;
+      const work = items.find((w) => w.id === targetId) || items[0];
+
+      if (!work) {
+        root.innerHTML = `
+          <div class="px-card auth-panel" style="text-align:center;">
+            <img class="px-sprite" src="assets/sprites/monkey_timeline.png" alt="香蕉猴" style="height:88px;margin-bottom:10px;">
+            <h2 style="margin:0 0 8px;">暂无待验证邮箱的投稿记录</h2>
+            <p style="margin:0 0 18px;color:var(--lcd-ink-soft);">先去投稿或登记一件新品种，即可体验「投稿 → 邮箱验证 → 管理员审核 → 入藏品种馆」全流程。</p>
+            <a class="px-btn px-btn-yellow" href="submit.html">▶ 去提交新品种</a>
+          </div>`;
+        return;
+      }
+
+      const verified = !!work.emailVerified;
+      const demoCode = work.verifyCode || '842916';
+
+      root.innerHTML = `
+        <div class="px-card auth-panel">
+          <!-- Pipeline progress bar matching architecture diagram -->
+          <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:22px;padding-bottom:14px;border-bottom:2px dashed rgba(22,26,19,0.35);">
+            <span class="px-pill">01 提交作品拿回执 ✓</span>
+            <span>→</span>
+            <span class="px-pill ${verified ? '' : 'px-pill-yellow'}">02 邮箱验证 ${verified ? '✓' : '●'}</span>
+            <span>→</span>
+            <span class="px-pill ${verified ? 'px-pill-yellow' : ''}">03 管理员审核</span>
+            <span>→</span>
+            <span class="px-pill">04 正式上展 · 解锁参展证明</span>
+          </div>
+
+          <div style="display:grid;grid-template-columns:180px 1fr;gap:20px;align-items:center;margin-bottom:20px;" class="verify-work-row">
+            <div class="hd-photo-frame">
+              <span class="hd-photo-tag">${work.num}</span>
+              <img class="hd-photo" src="${work.photo}" alt="${work.title}" />
+            </div>
+            <div>
+              <span class="px-pill ${verified ? 'px-pill-yellow' : 'px-pill-dark'}">${verified ? '✓ 邮箱已验证通过' : '● 等待作者确认邮箱'}</span>
+              <h2 style="margin:8px 0 4px;font-size:22px;">${work.title}</h2>
+              <div style="font-size:13.5px;color:var(--lcd-ink-soft);line-height:1.65;">
+                <div>署名猴名：<strong>${work.author}</strong></div>
+                <div>登记邮箱：<code>${work.email || 'banana@coop.org'}</code></div>
+                <div>投稿类型：${work.awardEntry ? '展出并参赛（第一届 O design）' : '仅登记品种馆展出'}</div>
+              </div>
+            </div>
+          </div>
+
+          ${
+            verified
+              ? `<div class="px-card is-yellow" style="padding:18px 20px;text-align:center;">
+                   <img class="px-sprite" src="assets/sprites/cert_monkey.png" alt="验证成功" style="height:76px;margin-bottom:6px;">
+                   <h3 style="margin:0 0 6px;font-size:20px;">邮箱验证已完成！作品已送入管理员审核队列</h3>
+                   <p style="margin:0 0 16px;font-size:13.5px;">现在可以切换至「管理员审核台」亲自体验审核通过或退回修改，或在「作者管理」查看实时反馈。</p>
+                   <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+                     <a class="px-btn px-btn-dark" href="admin.html">▶ 前往管理员审核与授权检查</a>
+                     <a class="px-btn" href="author.html">查看作者管理与审核反馈</a>
+                     <a class="px-btn" href="work.html?id=${encodeURIComponent(work.id)}">预览作品详情页</a>
+                   </div>
+                 </div>`
+              : `<div class="px-card" style="padding:18px 20px;background:#EEF0E2;">
+                   <div style="font-size:13.5px;line-height:1.7;margin-bottom:14px;">
+                     我们已向 <code>${work.email || 'banana@coop.org'}</code> 发送确认邮件（静态演示模式不会真实发信，本次演示验证码为：<strong style="background:#FFD41F;padding:2px 8px;border:1.5px solid #161A13;">${demoCode}</strong>）。
+                   </div>
+                   <form id="verify-form" style="display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;">
+                     <input class="px-input" id="v-code" type="text" maxlength="6" placeholder="输入 6 位像素验证码" value="${demoCode}" style="flex:1;min-width:180px;font-family:var(--font-px);font-size:18px;letter-spacing:0.16em;text-align:center;" />
+                     <button type="submit" class="px-btn px-btn-yellow" data-primary-a>▶ 确认验证并提交审核</button>
+                   </form>
+                 </div>`
+          }
+        </div>
+      `;
+
+      document.getElementById('verify-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const code = document.getElementById('v-code').value.trim();
+        if (code.length < 4) {
+          window.BMCMotion.showToast('请输入 6 位验证码（演示验证码已自动填入）');
+          return;
+        }
+        window.BMCStore.verifyWorkEmail(work.id);
+        window.BMCMotion.burstPixelConfetti(window.innerWidth * 0.5, 240, 28);
+        window.BMCMotion.showToast(`「${work.title}」邮箱验证成功！已推送至管理员审核台`);
+        renderVerify();
+      });
+    }
+
+    renderVerify();
+  </script>
+  <style>
+    @media (max-width: 640px) { .verify-work-row { grid-template-columns: 1fr !important; } }
+  </style>
+</body>
+</html>
