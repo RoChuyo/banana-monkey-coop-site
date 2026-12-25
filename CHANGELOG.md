@@ -1,6 +1,16 @@
 # 更新日志（CHANGELOG）
 
-> 规范：每次新建版本分支（`v1`、`v2`、`v3`…）更新时，必须在顶部新增中文记录，写清**改了哪一页**、**改了什么**、**对应哪条意见**。GitHub Actions 会自动读取顶部最新版本发送到 WPS 群机器人。
+> 规范：每次新建版本分支（`v1`、`v2`、`v3`…）更新时，必须在顶部新增中文记录，写清**改了哪一页**、**改了什么**、**对应哪条意见**。GitHub Actions 会自动读取顶部最新版本发送到微信通知。
+
+## [v2] - 2026-12-26
+
+### 修改记录
+- **自动通知工作流与脚本**（`.github/workflows/notify-wechat.yml`、`.github/scripts/notify-wechat.mjs`，移除原 `.github/workflows/notify-wps.yml`、`.github/scripts/notify-wps.mjs`）
+  - **改了什么**：将发布后自动通知渠道由 WPS 群机器人切换为微信服务号推送（WxPusher），支持通过主题 `WXPUSHER_TOPIC_ID` 一次群发给扫码订阅的普通微信群成员（同时兼容 `WXPUSHER_UIDS` 单人推送）；所有推送 Token 与主题 ID 均通过 GitHub Secrets 注入，不写进代码；增强 Cloudflare Pages 正式版网址（`banana-monkey-coop-site.pages.dev`）与版本分支预览网址（`vN.banana-monkey-coop-site.pages.dev`）及上一版固定快照网址的自动解析。
+  - **对应意见**：用户更正通知目标为普通微信群，并选定改用微信服务号推送（WxPusher）向成员微信直接推送更新说明、新版网址与上一版网址。
+- **协作规范与安全检查**（`AGENTS.md`、`scripts/check-secrets.sh`、`CHANGELOG.md`）
+  - **改了什么**：同步更新 `AGENTS.md` 中的自动通知与 Secrets 说明；在 `scripts/check-secrets.sh` 中新增 WxPusher `AT_...` 与 Server酱 `SCT...` 推送密钥扫描规则，防止上传前误提交推送凭证。
+  - **对应意见**：保持 `AGENTS.md` 第 3 条更新日志规范与第 5 条上传前敏感信息检查规则与新微信通知方案一致。
 
 ## [v1] - 2026-12-26
 

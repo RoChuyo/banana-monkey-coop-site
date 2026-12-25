@@ -31,7 +31,7 @@
   - **修改页面**：具体改了哪一页（如 `index.html`、`award.html`、`hall.html`）
   - **修改内容**：具体改了什么（UI、交互、文案、动效或功能）
   - **对应意见**：对应用户的哪一条反馈或文档条目
-- GitHub Actions 推送 WPS 群机器人通知时，会自动提取 `CHANGELOG.md` 顶部最新版本作为「本次更新说明」。
+- GitHub Actions 推送微信服务号通知（WxPusher）时，会自动提取 `CHANGELOG.md` 顶部最新版本作为「本次更新说明」。
 
 ### 4. 仅在用户明确说「确认」后合并到 `main`；说「回退到 vN」时保留历史恢复 `main`
 - **合并正式版（仅当用户明确回复「确认」时执行）**：
@@ -65,16 +65,16 @@
   ```
 - 检查范围包括：
   - API Key / Access Token / OIDC Token / JWT / 私钥 / `.env*` 文件
-  - 硬编码的 Webhook 地址（如 WPS `xz.wps.cn/api/v1/webhook/send`、钉钉、企微、飞书等）
+  - 硬编码的 Webhook 地址或推送 Token（如 WxPusher `AT_...`、Server酱 `SCT...`、WPS、钉钉、企微、飞书等）
   - 会议记录、会议纪要、内部交接文档等非公开文本
 - **一旦检出任何疑似敏感信息或会议记录，必须立即停止提交与推送，先完整告知用户文件路径与命中项，等待用户确认处理后再继续。**
-- 所有 Webhook 地址（如 `WPS_WEBHOOK_URL`）只能保存在 GitHub Repository Secrets 中，严禁写入代码或提交进 Git 历史。
+- 所有通知凭证（如 `WXPUSHER_APP_TOKEN`、`WXPUSHER_TOPIC_ID`、`WXPUSHER_UIDS`）只能保存在 GitHub Repository Secrets 中，严禁写入代码或提交进 Git 历史。
 
 ---
 
 ## 发布与通知架构说明
 
 - **托管与发布**：GitHub 仓库连接 Cloudflare Pages（Production branch = `main`，输出目录 `/` 无构建命令）。
-  - `main` 分支：正式版地址 `https://<project>.pages.dev`
-  - `v1`、`v2`、`v3` 分支：自动生成对应预览版地址 `https://vN.<project>.pages.dev` 及独立快照网址
-- **自动通知**：`.github/workflows/notify-wps.yml` 监听 Cloudflare Pages 部署成功事件，等待新网址返回 `HTTP 200` 可正常打开后，读取 `CHANGELOG.md` 最新说明，通过 `secrets.WPS_WEBHOOK_URL` 向 WPS 群机器人发送「更新说明 + 新版网址 + 上一版网址」。
+  - `main` 分支：正式版地址 `https://banana-monkey-coop-site.pages.dev`
+  - `v1`、`v2`、`v3` 分支：自动生成对应预览版地址 `https://vN.banana-monkey-coop-site.pages.dev` 及独立固定快照网址
+- **自动通知**：`.github/workflows/notify-wechat.yml` 监听 Cloudflare Pages 部署成功事件，等待新网址返回 `HTTP 200` 可正常打开后，读取 `CHANGELOG.md` 最新说明，通过 GitHub Secrets 中的 WxPusher 凭证向已扫码订阅主题的微信群成员同步推送「更新说明 + 新版网址 + 上一版网址」。

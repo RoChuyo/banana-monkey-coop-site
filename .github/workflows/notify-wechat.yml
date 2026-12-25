@@ -1,4 +1,4 @@
-name: Cloudflare Pages 发布后通知 WPS 群机器人
+name: Cloudflare Pages 发布后通知微信
 
 on:
   check_run:
@@ -10,7 +10,7 @@ on:
         required: false
         type: string
       prev_url:
-        description: '测试用：上一版网址（可选）'
+        description: '测试用：上一版网址（留空则自动查找上一版固定快照网址）'
         required: false
         type: string
       note:
@@ -23,8 +23,8 @@ permissions:
   checks: read
 
 jobs:
-  notify-wps:
-    name: 等待网址可访问并推送 WPS 群消息
+  notify-wechat:
+    name: 等待网址可访问并推送微信服务号通知
     runs-on: ubuntu-latest
     if: >-
       github.event_name == 'workflow_dispatch' ||
@@ -37,8 +37,10 @@ jobs:
         with:
           ref: ${{ github.event.check_run.head_sha || github.sha }}
 
-      - name: 校验新版网址可打开并发送 WPS Webhook 通知
+      - name: 校验新版网址可打开并发送微信通知（WxPusher）
         env:
-          WPS_WEBHOOK_URL: ${{ secrets.WPS_WEBHOOK_URL }}
+          WXPUSHER_APP_TOKEN: ${{ secrets.WXPUSHER_APP_TOKEN }}
+          WXPUSHER_TOPIC_ID: ${{ secrets.WXPUSHER_TOPIC_ID }}
+          WXPUSHER_UIDS: ${{ secrets.WXPUSHER_UIDS }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node .github/scripts/notify-wps.mjs
+        run: node .github/scripts/notify-wechat.mjs
