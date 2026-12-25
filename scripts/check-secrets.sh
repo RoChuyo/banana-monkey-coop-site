@@ -35,6 +35,7 @@ content_rules = [
     ("OpenAI / Anthropic / Stripe Key", re.compile(r"\b(sk-[A-Za-z0-9_-]{20,}|sk_live_[A-Za-z0-9]{16,}|pk_live_[A-Za-z0-9]{16,})\b")),
     ("GitHub Personal Access Token", re.compile(r"\b(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|gho_[A-Za-z0-9]{20,})\b")),
     ("Google / AWS API Key", re.compile(r"\b(AIza[0-9A-Za-z_-]{30,}|AKIA[0-9A-Z]{16})\b")),
+    ("WeChat Push Token (WxPusher / ServerChan)", re.compile(r"\b(AT_[A-Za-z0-9]{20,}|SCT[0-9A-Za-z]{20,})\b")),
     ("Hardcoded Webhook URL with key/token", re.compile(r"https?://[^\s\"']*(webhook/send\?key=|oapi\.dingtalk\.com/robot/send\?access_token=|qyapi\.weixin\.qq\.com/cgi-bin/webhook/send\?key=|open\.feishu\.cn/open-apis/bot/v2/hook/)[^\s\"']+", re.I)),
     ("Embedded JWT / OIDC Token", re.compile(r"(VERCEL_OIDC_TOKEN\s*=\s*['\"]?[A-Za-z0-9._-]{16,}|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,})")),
     ("Private Key Block", re.compile(r"-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----")),
