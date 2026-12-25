@@ -71,7 +71,10 @@ async function getCloudflareUrlForSha(sha, branch) {
   const data = await ghGet(`/repos/${REPO}/commits/${sha}/check-runs?per_page=30`);
   if (!data || !Array.isArray(data.check_runs)) return '';
   const cf = data.check_runs.find(
-    (cr) => cr.app && cr.app.slug === 'cloudflare-pages' && cr.conclusion === 'success'
+    (cr) =>
+      cr.app &&
+      (cr.app.slug === 'cloudflare-pages' || cr.app.slug === 'cloudflare-workers-and-pages') &&
+      cr.conclusion === 'success'
   );
   if (!cf) return '';
   const blob = `${cf.output?.summary || ''}\n${cf.output?.text || ''}\n${cf.details_url || ''}`;
